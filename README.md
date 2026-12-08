@@ -1,10 +1,19 @@
 # LevelPDF MCP Server (`levelpdf-mcp`)
 
+[![francis-lhj1994/levelpdf-mcp MCP server](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp/badges/score.svg)](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)
 [![EN 16931 Verified by LevelPDF.com](https://levelpdf.com/api/v1/badge/en16931.svg)](https://levelpdf.com)
 [![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Official zero-dependency **Model Context Protocol (MCP)** stdio server for **[LevelPDF.com](https://levelpdf.com)** — bringing **European B2B E-Invoicing (`EN 16931`) validation, `BR-CO-15` auto-fixing, Stripe-to-XRechnung / Factur-X `ISO 19005-3 PDF/A-3b` conversion, and German KoSIT `Leitweg-ID` Mod 97-10 calculation** directly into **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
+
+---
+
+## Inspect & Try Online on Glama
+
+You can inspect `levelpdf-mcp` before installing it locally via its **[Glama MCP Server Directory listing](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)**:
+- Browse the server's `EN 16931` e-invoicing tools, schemas, and check its quality score on **[Glama (`francis-lhj1994/levelpdf-mcp`)](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)**
+- Test the server interactively online using **[MCP Inspector](https://glama.ai/mcp/inspector)**
 
 ---
 
@@ -23,17 +32,17 @@ Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded (100% lo
 
 ## Exposed MCP Tools
 
-| Tool Name | Description |
-| :--- | :--- |
-| `validate_einvoice_xml` | Validate and optionally auto-fix (`BR-CO-10..16` cent summations & missing `currencyID`) any European `EN 16931` XML (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.3`, `Peppol BIS 3.0 UBL`, or Polish `KSeF FA(3)`). |
-| `bridge_stripe_to_einvoice` | Convert a Stripe Invoice JSON payload into compliant German `XRechnung 3.0 UBL`, Belgian `Peppol BIS 3.0 UBL`, French `Factur-X CII`, or `Factur-X ISO 19005-3 PDF/A-3b`. |
-| `compute_german_leitweg_id` | Compute or verify the 2-digit `ISO 7064 Mod 97-10` check suffix for German B2G `Leitweg-ID` (`BT-10`) locally in memory. |
+| Tool Name | Read-Only | Description |
+| :--- | :---: | :--- |
+| `validate_einvoice_xml` | Yes | Validate and optionally auto-fix (`BR-CO-10..16` cent summations & missing `currencyID`) any European `EN 16931` XML (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.3/2.4`, `Peppol BIS 3.0 UBL`, or Polish `KSeF FA(3)`). |
+| `bridge_stripe_to_einvoice` | Yes | Convert a Stripe Invoice JSON payload into compliant German `XRechnung 3.0 UBL`, Belgian `Peppol BIS 3.0 UBL`, French `Factur-X CII`, or `Factur-X ISO 19005-3 PDF/A-3b`. |
+| `compute_german_leitweg_id` | Yes (Local) | Compute or verify the 2-digit `ISO 7064 Mod 97-10` check suffix for German B2G `Leitweg-ID` (`BT-10`) locally in memory with zero network calls. |
 
 ---
 
 ## Quickstart (Claude Desktop / Cursor / Claude Code)
 
-Clone this repository (zero `npm install` needed — uses pure Node.js 18+ built-ins!):
+Clone this repository (zero `npm install` needed — uses pure Node.js 18+ built-ins, or run via the included `Dockerfile`):
 
 ```bash
 git clone https://github.com/francis-lhj1994/levelpdf-mcp.git
