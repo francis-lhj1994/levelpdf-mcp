@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:26-alpine
 
 LABEL org.opencontainers.image.title="LevelPDF EN 16931 E-Invoice & PDF/A-3b MCP Server" \
       org.opencontainers.image.description="Stateless European EN 16931 e-invoice validator, Stripe bridge, and German Leitweg-ID MCP server with zero data retention." \
