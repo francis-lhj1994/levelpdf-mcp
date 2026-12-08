@@ -3,7 +3,7 @@
   "name": "io.github.francis-lhj1994/levelpdf-mcp",
   "title": "LevelPDF EN 16931 E-Invoice & PDF/A-3b Validator",
   "description": "Validate & convert EU EN 16931 e-invoices (XRechnung 3.0, Factur-X PDF/A-3b, Peppol, KSeF).",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "websiteUrl": "https://levelpdf.com",
   "repository": {
     "url": "https://github.com/francis-lhj1994/levelpdf-mcp",

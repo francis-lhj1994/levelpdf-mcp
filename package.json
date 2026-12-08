@@ -1,6 +1,6 @@
 {
   "name": "levelpdf-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
   "description": "Official Model Context Protocol (MCP) Server for LevelPDF.com — European EN 16931 E-Invoice Validator (XRechnung 3.0, Factur-X PDF/A-3b, ZUGFeRD 2.4, Peppol BIS 3.0, KSeF), Stripe-to-E-Invoice Bridge & KoSIT Leitweg-ID Calculator.",
   "type": "module",

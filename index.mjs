@@ -194,7 +194,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.1.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.2.0' },
       },
     };
   }
