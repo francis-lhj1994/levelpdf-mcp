@@ -1,0 +1,68 @@
+# LevelPDF MCP Server (`levelpdf-mcp`)
+
+[![EN 16931 Verified by LevelPDF.com](https://levelpdf.com/api/v1/badge/en16931.svg)](https://levelpdf.com)
+[![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
+Official zero-dependency **Model Context Protocol (MCP)** stdio server for **[LevelPDF.com](https://levelpdf.com)** — bringing **European B2B E-Invoicing (`EN 16931`) validation, `BR-CO-15` auto-fixing, Stripe-to-XRechnung / Factur-X `ISO 19005-3 PDF/A-3b` conversion, and German KoSIT `Leitweg-ID` Mod 97-10 calculation** directly into **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
+
+---
+
+## Live Browser Studio (20 Free Zero-Upload Tools)
+
+Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded (100% local browser RAM)**?
+- **[LevelPDF.com Global Studio (20 Free Local Tools)](https://levelpdf.com)**
+- **[XRechnung & ZUGFeRD Viewer / Prüfer (Deutsch)](https://levelpdf.com/de/xrechnung-zugferd-anzeigen)**
+- **[Convertir PDF en Factur-X 1.07 PDF/A-3b (Français)](https://levelpdf.com/fr/convertir-pdf-en-factur-x)**
+- **[EN 16931 Schematron Validator & 1-Click BR-CO-15 Auto-Fix](https://levelpdf.com/en/en16931-schematron-validator)**
+- **[Stripe Invoice JSON → XRechnung / Factur-X / Peppol Bridge](https://levelpdf.com/en/stripe-to-xrechnung-factur-x)**
+- **[Zero-Upload Local PDF Suite: Merge · Compress · Sign · Split · Rotate · Metadata Wiper](https://levelpdf.com/en/merge-pdf)**
+- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt`)](https://levelpdf.com/llms.txt)**
+
+---
+
+## Exposed MCP Tools
+
+| Tool Name | Description |
+| :--- | :--- |
+| `validate_einvoice_xml` | Validate and optionally auto-fix (`BR-CO-10..16` cent summations & missing `currencyID`) any European `EN 16931` XML (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.3`, `Peppol BIS 3.0 UBL`, or Polish `KSeF FA(3)`). |
+| `bridge_stripe_to_einvoice` | Convert a Stripe Invoice JSON payload into compliant German `XRechnung 3.0 UBL`, Belgian `Peppol BIS 3.0 UBL`, French `Factur-X CII`, or `Factur-X ISO 19005-3 PDF/A-3b`. |
+| `compute_german_leitweg_id` | Compute or verify the 2-digit `ISO 7064 Mod 97-10` check suffix for German B2G `Leitweg-ID` (`BT-10`) locally in memory. |
+
+---
+
+## Quickstart (Claude Desktop / Cursor / Claude Code)
+
+Clone this repository (zero `npm install` needed — uses pure Node.js 18+ built-ins!):
+
+```bash
+git clone https://github.com/francis-lhj1994/levelpdf-mcp.git
+```
+
+Add to your `claude_desktop_config.json` or `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "levelpdf": {
+      "command": "node",
+      "args": ["/absolute/path/to/levelpdf-mcp/index.mjs"],
+      "env": {
+        "LEVELPDF_API_URL": "https://levelpdf.com"
+      }
+    }
+  }
+}
+```
+
+---
+
+## Embed the `EN 16931` Compliance Badge in Your Repo or App
+
+```markdown
+[![EN 16931 Verified by LevelPDF.com](https://levelpdf.com/api/v1/badge/en16931.svg)](https://levelpdf.com)
+```
+
+## License
+
+MIT © [LevelPDF.com](https://levelpdf.com)

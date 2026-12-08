@@ -1,0 +1,15 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      LEVELPDF_API_URL:
+        type: string
+        default: "https://levelpdf.com"
+        description: "Stateless LevelPDF.com EN 16931 Edge API endpoint (zero data retention)"
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['index.mjs'],
+      env: { LEVELPDF_API_URL: config.LEVELPDF_API_URL || 'https://levelpdf.com' }
+    })

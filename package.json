@@ -1,0 +1,38 @@
+{
+  "name": "levelpdf-mcp",
+  "version": "2.0.0",
+  "description": "Official Model Context Protocol (MCP) Server for LevelPDF.com — European EN 16931 E-Invoice Validator (XRechnung 3.0, Factur-X PDF/A-3b, ZUGFeRD 2.3, Peppol BIS 3.0, KSeF), Stripe-to-E-Invoice Bridge & KoSIT Leitweg-ID Calculator.",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "levelpdf-mcp": "./index.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "homepage": "https://levelpdf.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/francis-lhj1994/levelpdf-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/francis-lhj1994/levelpdf-mcp/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "levelpdf",
+    "einvoice",
+    "en16931",
+    "xrechnung",
+    "factur-x",
+    "zugferd",
+    "peppol",
+    "ksef",
+    "pdfa3",
+    "leitweg-id",
+    "stripe"
+  ]
+}
