@@ -40,9 +40,47 @@ Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded (100% lo
 
 ---
 
-## Quickstart (Claude Desktop / Cursor / Claude Code)
+## Zero-Install Remote MCP Server (`https://levelpdf.com/mcp`)
 
-Clone this repository (zero `npm install` needed — uses pure Node.js 18+ built-ins, or run via the included `Dockerfile`):
+Don't want to install anything locally? Connect Claude Code, Claude.ai, ChatGPT Connectors, Cursor, or VS Code directly to our stateless Cloudflare Edge **Streamable-HTTP MCP Server** (`0` data retention, no API key needed):
+
+```bash
+claude mcp add --transport http levelpdf https://levelpdf.com/mcp
+```
+
+Or in `.cursor/mcp.json` / `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "levelpdf": {
+      "url": "https://levelpdf.com/mcp"
+    }
+  }
+}
+```
+
+---
+
+## Quickstart — Local Stdio (`npx` / Node.js / Docker)
+
+Run directly with `npx` (zero manual clone required — pure Node.js 18+ built-ins!):
+
+```json
+{
+  "mcpServers": {
+    "levelpdf": {
+      "command": "npx",
+      "args": ["-y", "github:francis-lhj1994/levelpdf-mcp"],
+      "env": {
+        "LEVELPDF_API_URL": "https://levelpdf.com"
+      }
+    }
+  }
+}
+```
+
+Or clone / run via Docker (`Dockerfile` included):
 
 ```bash
 git clone https://github.com/francis-lhj1994/levelpdf-mcp.git
