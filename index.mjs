@@ -126,6 +126,50 @@ const TOOLS = [
   },
 ];
 
+const RESOURCES = [
+  {
+    uri: 'einvoice://standards/eu-mandates-2026-2027',
+    name: 'European B2B E-Invoicing Mandate Timeline (2026-2027)',
+    description:
+      'Statutory B2B and B2G e-invoicing cutoffs, required XML/PDF-A3 profiles, and routing identifiers across Belgium, Poland, France, Germany, and Spain.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'einvoice://rules/en16931-core-formulas',
+    name: 'EN 16931 Core Monetary & VAT Schematron Rules',
+    description:
+      'Reference equations for BR-CO-10..16 cent-exact summations, BR-AE Reverse Charge, BR-E VAT Exemption, and ISO 19005-3 PDF/A-3b Factur-X metadata.',
+    mimeType: 'application/json',
+  },
+];
+
+const PROMPTS = [
+  {
+    name: 'audit-eu-einvoice',
+    description:
+      'Validate an XRechnung, Factur-X, ZUGFeRD, Peppol UBL, or KSeF XML invoice against EN 16931 rules and explain how to fix any violations.',
+    arguments: [
+      {
+        name: 'xml',
+        description: 'Raw UBL 2.1, UN/CEFACT CII, or KSeF FA(3) XML string to audit.',
+        required: true,
+      },
+    ],
+  },
+  {
+    name: 'convert-stripe-to-xrechnung',
+    description:
+      'Convert a Stripe Invoice JSON payload into a compliant German XRechnung 3.0 UBL or French Factur-X 1.07 PDF/A-3b document.',
+    arguments: [
+      {
+        name: 'stripeJson',
+        description: 'Raw JSON string of the Stripe invoice object.',
+        required: true,
+      },
+    ],
+  },
+];
+
 export async function handleMcpRequest(msg) {
   if (!msg || typeof msg !== 'object') return null;
   const { id, method, params } = msg;
@@ -149,8 +193,8 @@ export async function handleMcpRequest(msg) {
       id,
       result: {
         protocolVersion,
-        capabilities: { tools: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.0.0' },
+        capabilities: { tools: {}, prompts: {}, resources: {} },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.1.0' },
       },
     };
   }
@@ -164,11 +208,112 @@ export async function handleMcpRequest(msg) {
   }
 
   if (method === 'resources/list') {
-    return { jsonrpc: '2.0', id, result: { resources: [] } };
+    return { jsonrpc: '2.0', id, result: { resources: RESOURCES } };
+  }
+
+  if (method === 'resources/read') {
+    const uri = params?.uri;
+    if (uri === 'einvoice://standards/eu-mandates-2026-2027') {
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          contents: [
+            {
+              uri,
+              mimeType: 'application/json',
+              text: JSON.stringify(
+                {
+                  mandates: [
+                    { country: 'BE', effective: '2026-01-01', profile: 'Peppol BIS 3.0 UBL', endpointScheme: '0208 (KBO/BCE)' },
+                    { country: 'PL', effective: '2026-02-01', profile: 'KSeF 2.0 FA(3) XML', identifier: 'NIP' },
+                    { country: 'FR', effective: '2026-09-01', profile: 'Factur-X 1.07 PDF/A-3b / UBL / CII', gateway: 'Chorus Pro / PDP' },
+                    { country: 'DE', effective: '2027-01-01', profile: 'XRechnung 3.0 / ZUGFeRD 2.4 PDF/A-3b', note: '>800k EUR B2B emission; reception mandatory since 2025-01-01' },
+                  ],
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        },
+      };
+    }
+    if (uri === 'einvoice://rules/en16931-core-formulas') {
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          contents: [
+            {
+              uri,
+              mimeType: 'application/json',
+              text: JSON.stringify(
+                {
+                  formulas: {
+                    'BR-CO-10': 'BT-106 = Sum(BT-131 line net amounts)',
+                    'BR-CO-13': 'BT-109 = BT-106 - BT-107 (allowances) + BT-108 (charges)',
+                    'BR-CO-14': 'BT-110 = Sum(BT-117 BG-23 VAT category tax amounts)',
+                    'BR-CO-15': 'BT-112 = BT-109 + BT-110',
+                    'BR-AE': 'Reverse Charge requires Category AE, 0% rate, BT-31 Seller VAT, BT-48 Buyer VAT, and VATEX-EU-AE',
+                    'BR-E': 'VAT Exempt requires Category E, 0% rate, and BT-120 ExemptionReason',
+                  },
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        },
+      };
+    }
+    return { jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource URI: ${uri}` } };
   }
 
   if (method === 'prompts/list') {
-    return { jsonrpc: '2.0', id, result: { prompts: [] } };
+    return { jsonrpc: '2.0', id, result: { prompts: PROMPTS } };
+  }
+
+  if (method === 'prompts/get') {
+    const name = params?.name;
+    const args = params?.arguments || {};
+    if (name === 'audit-eu-einvoice') {
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          description: 'EN 16931 compliance audit prompt',
+          messages: [
+            {
+              role: 'user',
+              content: {
+                type: 'text',
+                text: `Call validate_einvoice_xml with autoFix=true on the following XML invoice and summarize all detected EN 16931 rules and fixes:\n\n${args.xml || ''}`,
+              },
+            },
+          ],
+        },
+      };
+    }
+    if (name === 'convert-stripe-to-xrechnung') {
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          description: 'Stripe Invoice to XRechnung conversion prompt',
+          messages: [
+            {
+              role: 'user',
+              content: {
+                type: 'text',
+                text: `Call bridge_stripe_to_einvoice with outputFormat="xrechnung-ubl" for this Stripe invoice JSON and verify EN 16931 compliance:\n\n${args.stripeJson || '{}'}`,
+              },
+            },
+          ],
+        },
+      };
+    }
+    return { jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown prompt: ${name}` } };
   }
 
   if (method === 'tools/call') {

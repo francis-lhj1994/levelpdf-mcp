@@ -1,0 +1,37 @@
+name: MCP Server CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax & JSON-RPC Smoke Test
+        run: |
+          node --check index.mjs
+          node -e '
+            import("./index.mjs").then(async ({ handleMcpRequest }) => {
+              const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
+              if (init.result.serverInfo.name !== "levelpdf-mcp") throw new Error("Bad serverInfo");
+              const tools = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+              if (tools.result.tools.length !== 3) throw new Error("Expected 3 tools");
+              const prompts = await handleMcpRequest({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
+              if (prompts.result.prompts.length < 2) throw new Error("Expected prompts");
+              const resources = await handleMcpRequest({ jsonrpc: "2.0", id: 4, method: "resources/list" });
+              if (resources.result.resources.length < 2) throw new Error("Expected resources");
+              const lw = await handleMcpRequest({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "compute_german_leitweg_id", arguments: { coarseId: "04011000", fineId: "1234512345" } } });
+              const parsed = JSON.parse(lw.result.content[0].text);
+              if (!parsed.valid || !parsed.leitwegId.endsWith("-06")) throw new Error("Leitweg check failed");
+              console.log("All MCP JSON-RPC checks passed.");
+            });
+          '
