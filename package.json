@@ -1,39 +1,44 @@
 {
-    "name":  "levelpdf-mcp",
-    "version":  "2.1.0",
-    "mcpName":  "io.github.francis-lhj1994/levelpdf-mcp",
-    "description":  "Official Model Context Protocol (MCP) Server for LevelPDF.com â€” European EN 16931 E-Invoice Validator (XRechnung 3.0, Factur-X PDF/A-3b, ZUGFeRD 2.3, Peppol BIS 3.0, KSeF), Stripe-to-E-Invoice Bridge \u0026 KoSIT Leitweg-ID Calculator.",
-    "type":  "module",
-    "main":  "index.mjs",
-    "bin":  {
-                "levelpdf-mcp":  "./index.mjs"
-            },
-    "engines":  {
-                    "node":  "\u003e=18.0.0"
-                },
-    "homepage":  "https://levelpdf.com",
-    "repository":  {
-                       "type":  "git",
-                       "url":  "https://github.com/francis-lhj1994/levelpdf-mcp.git"
-                   },
-    "bugs":  {
-                 "url":  "https://github.com/francis-lhj1994/levelpdf-mcp/issues"
-             },
-    "license":  "MIT",
-    "keywords":  [
-                     "mcp",
-                     "mcp-server",
-                     "model-context-protocol",
-                     "levelpdf",
-                     "einvoice",
-                     "en16931",
-                     "xrechnung",
-                     "factur-x",
-                     "zugferd",
-                     "peppol",
-                     "ksef",
-                     "pdfa3",
-                     "leitweg-id",
-                     "stripe"
-                 ]
+  "name": "levelpdf-mcp",
+  "version": "2.1.0",
+  "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
+  "description": "Official Model Context Protocol (MCP) Server for LevelPDF.com — European EN 16931 E-Invoice Validator (XRechnung 3.0, Factur-X PDF/A-3b, ZUGFeRD 2.4, Peppol BIS 3.0, KSeF), Stripe-to-E-Invoice Bridge & KoSIT Leitweg-ID Calculator.",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "levelpdf-mcp": "./index.mjs"
+  },
+  "scripts": {
+    "build": "node --check index.mjs",
+    "start": "node index.mjs",
+    "test": "node --check index.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "homepage": "https://levelpdf.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/francis-lhj1994/levelpdf-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/francis-lhj1994/levelpdf-mcp/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "levelpdf",
+    "einvoice",
+    "en16931",
+    "xrechnung",
+    "factur-x",
+    "zugferd",
+    "peppol",
+    "ksef",
+    "pdfa3",
+    "leitweg-id",
+    "stripe"
+  ]
 }
