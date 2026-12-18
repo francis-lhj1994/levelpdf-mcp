@@ -7,6 +7,8 @@
 [![EN 16931 Verified by LevelPDF.com](https://levelpdf.com/api/v1/badge/en16931.svg)](https://levelpdf.com)
 [![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a)
+
 
 Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.2.0`) for **[LevelPDF.com](https://levelpdf.com)** — bringing **European B2B E-Invoicing (`EN 16931`) validation, `BR-CO-15` auto-fixing, cross-border `FatturaPA` / `Facturae` / `KSeF` bridging, Stripe-to-XRechnung / Factur-X `ISO 19005-3 PDF/A-3b` conversion, and German KoSIT `Leitweg-ID` Mod 97-10 calculation** directly into **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
 
