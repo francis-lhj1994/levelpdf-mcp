@@ -24,7 +24,7 @@ jobs:
               const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
               if (init.result.serverInfo.name !== "levelpdf-mcp") throw new Error("Bad serverInfo");
               const tools = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-              if (tools.result.tools.length !== 3) throw new Error("Expected 3 tools");
+              if (tools.result.tools.length !== 5) throw new Error("Expected 5 tools");
               const prompts = await handleMcpRequest({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
               if (prompts.result.prompts.length < 2) throw new Error("Expected prompts");
               const resources = await handleMcpRequest({ jsonrpc: "2.0", id: 4, method: "resources/list" });
@@ -32,6 +32,12 @@ jobs:
               const lw = await handleMcpRequest({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "compute_german_leitweg_id", arguments: { coarseId: "04011000", fineId: "1234512345" } } });
               const parsed = JSON.parse(lw.result.content[0].text);
               if (!parsed.valid || !parsed.leitwegId.endsWith("-06")) throw new Error("Leitweg check failed");
+              const iban = await handleMcpRequest({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "verify_sepa_iban_and_rf", arguments: { iban: "DE89370400440532013000", invoiceReference: "2027001" } } });
+              const ibanParsed = JSON.parse(iban.result.content[0].text);
+              if (!ibanParsed.iban.valid || !ibanParsed.iso11649CreditorReference.creditorReferenceRf.startsWith("RF")) throw new Error("IBAN/RF check failed");
+              const epc = await handleMcpRequest({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "build_sepa_epc_qr_payload", arguments: { beneficiaryName: "AlpenCloud GmbH", iban: "DE89370400440532013000", amountEur: 1190 } } });
+              const epcParsed = JSON.parse(epc.result.content[0].text);
+              if (!epcParsed.valid || !epcParsed.payload.includes("EUR1190.00")) throw new Error("EPC QR check failed");
               console.log("All MCP JSON-RPC checks passed.");
             });
           '

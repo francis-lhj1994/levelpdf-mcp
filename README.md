@@ -1,14 +1,14 @@
 # LevelPDF MCP Server (`levelpdf-mcp`)
 
 [![francis-lhj1994/levelpdf-mcp MCP server](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp/badges/score.svg)](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)
-[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.2.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.3.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
 [![MCP Server CI](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml)
-[![EN 16931 Verified by LevelPDF.com](https://levelpdf.com/api/v1/badge/en16931.svg)](https://levelpdf.com)
+[![2027 E-Invoice Ready](https://levelpdf.com/api/v1/badge/2027-ready.svg)](https://levelpdf.com)
 [![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.2.0`) for **[LevelPDF.com](https://levelpdf.com)** — bringing **European B2B E-Invoicing (`EN 16931`) validation, `BR-CO-15` auto-fixing, cross-border `FatturaPA` / `Facturae` / `KSeF` bridging, Stripe-to-XRechnung / Factur-X `ISO 19005-3 PDF/A-3b` conversion, and German KoSIT `Leitweg-ID` Mod 97-10 calculation** directly into **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
+Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.3.0`) for **[LevelPDF.com](https://levelpdf.com)** — combining **3 pure-offline local European payment & routing engines** (`SEPA IBAN Mod-97 + ISO 11649 RF`, `EPC069-12 SEPA GiroCode QR`, and `German KoSIT Leitweg-ID Mod 97-10`) with **stateless `EN 16931` validation (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, `Facturae 3.2.2`) and Stripe-to-`ISO 19005-3 PDF/A-3b` conversion** for **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
 
 ---
 
@@ -20,28 +20,30 @@ You can inspect `levelpdf-mcp` before installing it locally via its **[Glama MCP
 
 ---
 
-## Live Browser Studio (26 Free Zero-Upload Tools · 708 Localized Pages)
+## Live Browser Studio (28 Free Zero-Upload Tools · 834 Localized Pages)
 
 Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded and 0 third-party egress (100% local browser RAM)**?
-- **[LevelPDF.com Global Studio (26 Free Local Tools)](https://levelpdf.com)**
-- **[Free Visual E-Invoice Generator (No Login · Local Seller Memory)](https://levelpdf.com/en/free-e-invoice-generator)**
-- **[E-Rechnung erstellen kostenlos ohne Anmeldung (Deutsch)](https://levelpdf.com/de/e-rechnung-erstellen-kostenlos)**
+- **[LevelPDF.com Global Studio (28 Free Local Tools)](https://levelpdf.com)**
+- **[Free Visual E-Invoice Generator (No Login · Local Seller Memory · Embedded SEPA QR)](https://levelpdf.com/en/free-e-invoice-generator)**
+- **[ZUGFeRD & Factur-X Hybrid PDF vs. XML Discrepancy & IBAN-Fraud Detector](https://levelpdf.com/en/hybrid-pdf-xml-discrepancy-iban-fraud-checker)**
+- **[Free SEPA EPC069-12 QR-Code (GiroCode) Generator & Local PDF Stamper](https://levelpdf.com/en/sepa-epc-qr-code-invoice-generator)**
+- **[E-Rechnung erstellen kostenlos ohne Anmeldung (Deutsch · Pflicht 01.01.2027)](https://levelpdf.com/de/e-rechnung-erstellen-kostenlos)**
 - **[Générateur Factur-X 1.07 PDF/A-3b Gratuit (Français)](https://levelpdf.com/fr/generateur-factur-x-gratuit)**
 - **[FatturaPA 1.2 (Italy SdI) → Peppol, XRechnung & Factur-X Converter](https://levelpdf.com/en/fatturapa-xml-to-peppol-xrechnung-facturx-converter)**
 - **[Facturae 3.2 (Spain FACe/VeriFactu) → Peppol & EN 16931 Converter](https://levelpdf.com/en/spanish-facturae-xml-to-peppol-en16931-pdf-converter)**
-- **[EN 16931 Schematron Validator & SHA-256 PDF Audit Certificate](https://levelpdf.com/en/en16931-schematron-validator)**
-- **[Zero-Upload Local PDF Suite: Merge · Compress · Sign · 200-DPI Redact · PDF/A-3b · Unlock](https://levelpdf.com/en/merge-pdf)**
-- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 708 URLs)](https://levelpdf.com/llms.txt)**
+- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 834 URLs)](https://levelpdf.com/llms.txt)**
 
 ---
 
-## Exposed MCP Capabilities (`3` Tools · `2` Prompts · `2` Resources)
+## Exposed MCP Capabilities (`5` Tools · `2` Prompts · `2` Resources)
 
-| Tool Name | Read-Only | Description |
+| Tool Name | Execution | Description |
 | :--- | :---: | :--- |
-| `validate_einvoice_xml` | Yes | Validate and optionally auto-fix (`BR-CO-10..16` cent summations & missing `currencyID`) any European `EN 16931` XML (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.3/2.4`, `Peppol BIS 3.0 UBL`, Polish `KSeF FA(3)`, Italian `FatturaPA 1.2.2`, or Spanish `Facturae 3.2.2`). |
-| `bridge_stripe_to_einvoice` | Yes | Convert a Stripe Invoice JSON payload into compliant German `XRechnung 3.0 UBL`, Belgian `Peppol BIS 3.0 UBL`, French `Factur-X CII`, or `Factur-X ISO 19005-3 PDF/A-3b`. |
-| `compute_german_leitweg_id` | Yes (Local) | Compute or verify the 2-digit `ISO 7064 Mod 97-10` check suffix for German B2G `Leitweg-ID` (`BT-10`) locally in memory with zero network calls. |
+| `compute_german_leitweg_id` | 100% Local Offline | Compute and format the 2-digit `ISO 7064 Mod 97-10` check suffix for German B2G `Leitweg-ID` (`BT-10`) locally in memory (`0` network calls). |
+| `verify_sepa_iban_and_rf` | 100% Local Offline | Validate European SEPA IBANs (`ISO 13616 Mod-97` across 34 states) and compute/verify `ISO 11649 RF` structured Creditor References (`0` network calls). |
+| `build_sepa_epc_qr_payload` | 100% Local Offline | Generate and validate official `EPC069-12 v002` UTF-8 SEPA Credit Transfer QR payloads (German GiroCode & EU banking QR, `0` network calls). |
+| `validate_einvoice_xml` | Stateless Edge | Validate and optionally auto-fix (`BR-CO-10..16` cent summations & missing `currencyID`) any European `EN 16931` XML (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, or `Facturae 3.2.2`). |
+| `bridge_stripe_to_einvoice` | Stateless Edge | Convert a Stripe Invoice JSON payload into compliant German `XRechnung 3.0 UBL`, Belgian `Peppol BIS 3.0 UBL`, French `Factur-X CII`, or `Factur-X ISO 19005-3 PDF/A-3b`. |
 
 - **Prompts:** `audit-eu-einvoice`, `convert-stripe-to-xrechnung`
 - **Resources:** `einvoice://mandates/eu-2026-2027`, `einvoice://rules/en16931-core`

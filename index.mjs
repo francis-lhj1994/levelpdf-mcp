@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server (JSON-RPC 2.0)
- * Exposes EN 16931 validation, Stripe-to-XRechnung/Factur-X conversion, and German KoSIT Leitweg-ID
- * check-digit calculation to Claude Code, Claude Desktop, Cursor, and autonomous B2B billing agents.
+ * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.3.0 (JSON-RPC 2.0)
+ * Exposes 3 pure-offline local European payment/routing engines (KoSIT Leitweg-ID Mod 97-10,
+ * SEPA IBAN ISO 13616 + ISO 11649 RF Creditor Reference, and EPC069-12 SEPA GiroCode QR payload builder)
+ * alongside stateless EN 16931 XML validation (XRechnung, Factur-X, ZUGFeRD, Peppol, KSeF, FatturaPA, Facturae)
+ * and Stripe-to-EN-16931 PDF/A-3b conversion.
  */
 import readline from 'node:readline';
 import fs from 'node:fs';
@@ -10,6 +12,13 @@ import { pathToFileURL } from 'node:url';
 
 const API_BASE = process.env.LEVELPDF_API_URL || process.env.XMLPDF_API_URL || 'https://levelpdf.com';
 const API_KEY = process.env.LEVELPDF_API_KEY || process.env.XMLPDF_API_KEY || '';
+
+const IBAN_LENGTH_BY_COUNTRY = {
+  AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18,
+  EE: 20, ES: 24, FI: 18, FR: 27, GB: 22, GR: 27, HR: 21, HU: 28,
+  IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27,
+  MT: 31, NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24,
+};
 
 function mod97Alphanumeric(input) {
   const cleaned = String(input).replace(/\s+/g, '').toUpperCase();
@@ -33,11 +42,103 @@ function computeLeitwegId(coarseId, fineId = '') {
   return `${String(coarseId).trim()}-${String(fineId).trim()}-${check}`;
 }
 
+function validateSepaIbanLocal(rawIban) {
+  const normalized = String(rawIban || '').replace(/[\s-]+/g, '').toUpperCase();
+  if (normalized.length < 15 || normalized.length > 34 || !/^[A-Z]{2}[0-9]{2}[A-Z0-9]+$/.test(normalized)) {
+    return { valid: false, normalized, reason: 'Invalid IBAN structure (expected 2-letter ISO country + 2 check digits + BBAN).' };
+  }
+  const country = normalized.slice(0, 2);
+  const expectedLen = IBAN_LENGTH_BY_COUNTRY[country];
+  if (expectedLen && normalized.length !== expectedLen) {
+    return { valid: false, normalized, country, reason: `Country ${country} requires ${expectedLen} characters (got ${normalized.length}).` };
+  }
+  const rearranged = normalized.slice(4) + normalized.slice(0, 4);
+  if (mod97Alphanumeric(rearranged) !== 1) {
+    return { valid: false, normalized, country, reason: 'ISO 13616 Modulo-97 checksum failed.' };
+  }
+  const grouped = normalized.replace(/(.{4})/g, '$1 ').trim();
+  return { valid: true, normalized, grouped, country };
+}
+
+function computeIso11649RfReference(rawRef) {
+  const base = String(rawRef || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 21);
+  if (!base) return null;
+  if (base.startsWith('RF') && base.length >= 5) {
+    const rearranged = base.slice(4) + base.slice(0, 4);
+    return {
+      creditorReferenceRf: base,
+      valid: mod97Alphanumeric(rearranged) === 1,
+    };
+  }
+  const rem = mod97Alphanumeric(`${base}RF00`);
+  const check = String(98 - rem).padStart(2, '0');
+  return {
+    creditorReferenceRf: `RF${check}${base}`,
+    valid: true,
+  };
+}
+
+function buildEpcSepaPayloadLocal({ beneficiaryName, iban, bic = '', amountEur, remittanceText = '', creditorReferenceRf = '' }) {
+  const name = String(beneficiaryName || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 70);
+  if (!name) {
+    return { valid: false, reason: 'beneficiaryName (1-70 characters) is required by EPC069-12.' };
+  }
+  const ibanRes = validateSepaIbanLocal(iban);
+  if (!ibanRes.valid) {
+    return { valid: false, reason: ibanRes.reason, normalizedIban: ibanRes.normalized };
+  }
+  const cleanBic = String(bic || '').replace(/\s+/g, '').toUpperCase();
+  if (cleanBic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(cleanBic)) {
+    return { valid: false, reason: 'BIC must be 8 or 11 alphanumeric characters (or omitted within EEA).' };
+  }
+  let formattedAmount = '';
+  if (amountEur !== undefined && amountEur !== null && Number(amountEur) > 0) {
+    const amt = Math.round(Number(amountEur) * 100) / 100;
+    if (amt < 0.01 || amt > 999999999.99) {
+      return { valid: false, reason: 'amountEur must be between 0.01 and 999999999.99.' };
+    }
+    formattedAmount = `EUR${amt.toFixed(2)}`;
+  }
+  const cleanRf = String(creditorReferenceRf || '').replace(/\s+/g, '').toUpperCase().slice(0, 35);
+  const cleanText = cleanRf ? '' : String(remittanceText || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 140);
+
+  const lines = [
+    'BCD',
+    '002',
+    '1',
+    'SCT',
+    cleanBic,
+    name,
+    ibanRes.normalized,
+    formattedAmount,
+    '',
+    cleanRf,
+    cleanText,
+  ];
+  while (lines.length > 8 && lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  const payload = lines.join('\n');
+  const byteLength = Buffer.byteLength(payload, 'utf8');
+  if (byteLength > 331) {
+    return { valid: false, reason: `EPC069-12 payload exceeds 331 UTF-8 bytes (${byteLength} bytes).` };
+  }
+  return {
+    valid: true,
+    standard: 'EPC069-12 v002',
+    errorCorrectionLevel: 'M',
+    byteLength,
+    normalizedIban: ibanRes.normalized,
+    formattedAmount: formattedAmount || null,
+    payload,
+  };
+}
+
 const TOOLS = [
   {
     name: 'validate_einvoice_xml',
     description:
-      'Validate and optionally auto-fix a European EN 16931 electronic invoice XML (German XRechnung 3.0, French Factur-X 1.07, ZUGFeRD 2.3/2.4, Belgian Peppol BIS Billing 3.0 UBL 2.1, UN/CEFACT CII, or Polish KSeF FA(3)) via LevelPDF stateless Edge validator (zero data retention). Returns rule-by-rule Schematron violations and optionally a repaired XML payload.',
+      'Validate and optionally auto-fix a European EN 16931 electronic invoice XML (German XRechnung 3.0, French Factur-X 1.07, ZUGFeRD 2.3/2.4, Belgian Peppol BIS Billing 3.0 UBL 2.1, Polish KSeF FA(3), Italian FatturaPA 1.2.2 SdI, or Spanish Facturae 3.2.2 FACe) via LevelPDF stateless Edge validator (zero data retention). Returns rule-by-rule Schematron violations and optionally a repaired XML payload.',
     annotations: {
       title: 'Validate & Auto-Fix EN 16931 E-Invoice XML',
       readOnlyHint: true,
@@ -53,7 +154,7 @@ const TOOLS = [
         xml: {
           type: 'string',
           description:
-            'Raw UBL 2.1 Invoice/CreditNote, UN/CEFACT CrossIndustryInvoice (CII), or Polish KSeF FA(3) XML document string to validate against EN 16931 business rules.',
+            'Raw UBL 2.1 Invoice/CreditNote, UN/CEFACT CrossIndustryInvoice (CII), Polish KSeF FA(3), Italian FatturaElettronica 1.2.2, or Spanish Facturae 3.2.2 XML document string to validate against EN 16931 business rules.',
         },
         autoFix: {
           type: 'boolean',
@@ -98,7 +199,7 @@ const TOOLS = [
   {
     name: 'compute_german_leitweg_id',
     description:
-      'Compute and format a complete German B2G XRechnung Leitweg-ID (BT-10 buyer reference) with its official 2-digit ISO/IEC 7064 Mod 97-10 check digit from a coarse routing prefix (Grobadressierung) and fine address (Feinadressierung). Runs 100% locally in memory with zero network calls.',
+      'Compute and format a complete German B2G XRechnung Leitweg-ID (BT-10 buyer reference) with its official 2-digit ISO/IEC 7064 Mod 97-10 check digit from a coarse routing prefix (Grobadressierung) and fine address (Feinadressierung). Runs 100% locally offline in memory with zero network calls.',
     annotations: {
       title: 'Compute German XRechnung Leitweg-ID Check Digit (Mod 97-10)',
       readOnlyHint: true,
@@ -124,6 +225,78 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'verify_sepa_iban_and_rf',
+    description:
+      'Validate a European SEPA bank IBAN (ISO 13616 Mod-97 checksum and country length rules across 34 EEA/SEPA states) and optionally generate or verify an ISO 11649 structured Creditor Reference (RF check digits) for automated ERP bank reconciliation. Runs 100% locally offline in Node.js memory with zero network calls.',
+    annotations: {
+      title: 'Verify SEPA IBAN (Mod-97) & Compute ISO 11649 RF Reference',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['iban'],
+      properties: {
+        iban: {
+          type: 'string',
+          description:
+            'European SEPA IBAN string to validate via ISO 13616 Modulo-97 (for example "DE89370400440532013000" or "BE68539007547034").',
+        },
+        invoiceReference: {
+          type: 'string',
+          description:
+            'Optional alphanumeric invoice number (up to 21 characters) to convert into a structured ISO 11649 RF Creditor Reference, or an existing RF... string to verify.',
+        },
+      },
+    },
+  },
+  {
+    name: 'build_sepa_epc_qr_payload',
+    description:
+      'Generate and validate an official European Payments Council EPC069-12 Version 002 UTF-8 SEPA Credit Transfer QR payload (German GiroCode and European banking QR) from payee name, SEPA IBAN, optional BIC, EUR payable amount, and unstructured or ISO 11649 RF payment reference. Runs 100% locally offline in Node.js memory with zero network calls.',
+    annotations: {
+      title: 'Build EPC069-12 SEPA GiroCode Payment QR Payload Offline',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['beneficiaryName', 'iban'],
+      properties: {
+        beneficiaryName: {
+          type: 'string',
+          description: 'Payee / supplier legal name (1 to 70 characters, EPC069-12 Line 6).',
+        },
+        iban: {
+          type: 'string',
+          description: 'Beneficiary SEPA IBAN validated via ISO 13616 Modulo-97 (EPC069-12 Line 7).',
+        },
+        bic: {
+          type: 'string',
+          description: 'Optional 8- or 11-character BIC/SWIFT code (optional within EEA under EPC069-12 v002).',
+        },
+        amountEur: {
+          type: 'number',
+          description: 'Optional settlement amount in EUR between 0.01 and 999999999.99 (formatted as EUR123.45 on Line 8).',
+        },
+        remittanceText: {
+          type: 'string',
+          description: 'Optional unstructured invoice/remittance text up to 140 characters (EPC069-12 Line 11; ignored when creditorReferenceRf is set).',
+        },
+        creditorReferenceRf: {
+          type: 'string',
+          description: 'Optional structured ISO 11649 RF Creditor Reference (placed exclusively on EPC069-12 Line 10).',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -131,14 +304,14 @@ const RESOURCES = [
     uri: 'einvoice://standards/eu-mandates-2026-2027',
     name: 'European B2B E-Invoicing Mandate Timeline (2026-2027)',
     description:
-      'Statutory B2B and B2G e-invoicing cutoffs, required XML/PDF-A3 profiles, and routing identifiers across Belgium, Poland, France, Germany, and Spain.',
+      'Statutory B2B and B2G e-invoicing cutoffs, required XML/PDF-A3 profiles, and routing identifiers across Belgium, Poland, France, Germany, Italy, and Spain.',
     mimeType: 'application/json',
   },
   {
     uri: 'einvoice://rules/en16931-core-formulas',
     name: 'EN 16931 Core Monetary & VAT Schematron Rules',
     description:
-      'Reference equations for BR-CO-10..16 cent-exact summations, BR-AE Reverse Charge, BR-E VAT Exemption, and ISO 19005-3 PDF/A-3b Factur-X metadata.',
+      'Reference equations for BR-CO-10..16 cent-exact summations, BR-AE Reverse Charge, BR-IC Intra-EU Supply, BR-E VAT Exemption, and ISO 19005-3 PDF/A-3b Factur-X metadata.',
     mimeType: 'application/json',
   },
 ];
@@ -147,11 +320,11 @@ const PROMPTS = [
   {
     name: 'audit-eu-einvoice',
     description:
-      'Validate an XRechnung, Factur-X, ZUGFeRD, Peppol UBL, or KSeF XML invoice against EN 16931 rules and explain how to fix any violations.',
+      'Validate an XRechnung, Factur-X, ZUGFeRD, Peppol UBL, FatturaPA, Facturae, or KSeF XML invoice against EN 16931 rules and explain how to fix any violations.',
     arguments: [
       {
         name: 'xml',
-        description: 'Raw UBL 2.1, UN/CEFACT CII, or KSeF FA(3) XML string to audit.',
+        description: 'Raw UBL 2.1, UN/CEFACT CII, FatturaPA, Facturae, or KSeF FA(3) XML string to audit.',
         required: true,
       },
     ],
@@ -194,7 +367,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.2.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.3.0' },
       },
     };
   }
@@ -225,10 +398,11 @@ export async function handleMcpRequest(msg) {
               text: JSON.stringify(
                 {
                   mandates: [
+                    { country: 'IT', effective: '2019-01-01', profile: 'FatturaPA 1.2.2 (SdI)', gateway: 'Sistema di Interscambio' },
                     { country: 'BE', effective: '2026-01-01', profile: 'Peppol BIS 3.0 UBL', endpointScheme: '0208 (KBO/BCE)' },
                     { country: 'PL', effective: '2026-02-01', profile: 'KSeF 2.0 FA(3) XML', identifier: 'NIP' },
                     { country: 'FR', effective: '2026-09-01', profile: 'Factur-X 1.07 PDF/A-3b / UBL / CII', gateway: 'Chorus Pro / PDP' },
-                    { country: 'DE', effective: '2027-01-01', profile: 'XRechnung 3.0 / ZUGFeRD 2.4 PDF/A-3b', note: '>800k EUR B2B emission; reception mandatory since 2025-01-01' },
+                    { country: 'DE', effective: '2027-01-01', profile: 'XRechnung 3.0 / ZUGFeRD 2.4 PDF/A-3b', note: '>800k EUR B2B emission (§ 27 Abs. 38 UStG); reception mandatory since 2025-01-01' },
                   ],
                 },
                 null,
@@ -256,6 +430,7 @@ export async function handleMcpRequest(msg) {
                     'BR-CO-14': 'BT-110 = Sum(BT-117 BG-23 VAT category tax amounts)',
                     'BR-CO-15': 'BT-112 = BT-109 + BT-110',
                     'BR-AE': 'Reverse Charge requires Category AE, 0% rate, BT-31 Seller VAT, BT-48 Buyer VAT, and VATEX-EU-AE',
+                    'BR-IC': 'Intra-Community Supply requires Category K, 0% rate, both EU VAT IDs, BT-72 Delivery Date & BT-80 Country',
                     'BR-E': 'VAT Exempt requires Category E, 0% rate, and BT-120 ExemptionReason',
                   },
                 },
@@ -328,6 +503,35 @@ export async function handleMcpRequest(msg) {
           id,
           result: {
             content: [{ type: 'text', text: JSON.stringify({ valid: true, leitwegId }) }],
+          },
+        };
+      }
+
+      if (toolName === 'verify_sepa_iban_and_rf') {
+        const ibanCheck = validateSepaIbanLocal(args.iban);
+        const rf = args.invoiceReference ? computeIso11649RfReference(args.invoiceReference) : null;
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({ iban: ibanCheck, iso11649CreditorReference: rf }, null, 2),
+              },
+            ],
+          },
+        };
+      }
+
+      if (toolName === 'build_sepa_epc_qr_payload') {
+        const epc = buildEpcSepaPayloadLocal(args);
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            isError: !epc.valid,
+            content: [{ type: 'text', text: JSON.stringify(epc, null, 2) }],
           },
         };
       }
