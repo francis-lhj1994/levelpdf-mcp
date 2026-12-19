@@ -24,7 +24,7 @@ jobs:
               const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
               if (init.result.serverInfo.name !== "levelpdf-mcp") throw new Error("Bad serverInfo");
               const tools = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-              if (tools.result.tools.length !== 5) throw new Error("Expected 5 tools");
+              if (tools.result.tools.length !== 6) throw new Error("Expected 6 tools");
               const prompts = await handleMcpRequest({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
               if (prompts.result.prompts.length < 2) throw new Error("Expected prompts");
               const resources = await handleMcpRequest({ jsonrpc: "2.0", id: 4, method: "resources/list" });
@@ -38,6 +38,9 @@ jobs:
               const epc = await handleMcpRequest({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "build_sepa_epc_qr_payload", arguments: { beneficiaryName: "AlpenCloud GmbH", iban: "DE89370400440532013000", amountEur: 1190 } } });
               const epcParsed = JSON.parse(epc.result.content[0].text);
               if (!epcParsed.valid || !epcParsed.payload.includes("EUR1190.00")) throw new Error("EPC QR check failed");
+              const tax = await handleMcpRequest({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "verify_eu_vat_and_peppol_id", arguments: { identifier: "BE0403170701" } } });
+              const taxParsed = JSON.parse(tax.result.content[0].text);
+              if (!taxParsed.valid || taxParsed.peppolEasScheme !== "0208" || taxParsed.peppolEndpointId !== "0403170701") throw new Error("EU VAT/Peppol check failed");
               console.log("All MCP JSON-RPC checks passed.");
             });
           '

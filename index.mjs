@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.3.0 (JSON-RPC 2.0)
- * Exposes 3 pure-offline local European payment/routing engines (KoSIT Leitweg-ID Mod 97-10,
- * SEPA IBAN ISO 13616 + ISO 11649 RF Creditor Reference, and EPC069-12 SEPA GiroCode QR payload builder)
+ * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.4.0 (JSON-RPC 2.0)
+ * Exposes 4 pure-offline local European tax/payment/routing engines (9-country EU VAT & Peppol EAS check-digit math,
+ * KoSIT Leitweg-ID Mod 97-10, SEPA IBAN ISO 13616 + ISO 11649 RF, and EPC069-12 SEPA GiroCode QR payload builder)
  * alongside stateless EN 16931 XML validation (XRechnung, Factur-X, ZUGFeRD, Peppol, KSeF, FatturaPA, Facturae)
  * and Stripe-to-EN-16931 PDF/A-3b conversion.
  */
@@ -132,6 +132,167 @@ function buildEpcSepaPayloadLocal({ beneficiaryName, iban, bic = '', amountEur, 
     formattedAmount: formattedAmount || null,
     payload,
   };
+}
+
+function luhnDigitsValid(digits) {
+  if (!/^[0-9]+$/.test(digits)) return false;
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
+
+function verifyEuTaxAndPeppolIdLocal(rawInput, countryHint = 'AUTO') {
+  const trimmed = String(rawInput || '').trim();
+  const compact = trimmed
+    .toUpperCase()
+    .replace(/\b(?:MWST|TVA|IVA|BTW)\b/g, '')
+    .replace(/[\s./_-]+/g, '');
+  const mkXml = (scheme, ep, vat) => ({
+    ublEndpointXml: `<cbc:EndpointID schemeID="${scheme}">${ep}</cbc:EndpointID>`,
+    ciiUriXml: `<ram:URIID schemeID="${scheme}">${ep}</ram:URIID>`,
+    ...(vat ? { bt31CompanyId: vat } : {}),
+  });
+
+  // DE Leitweg-ID (0204)
+  if (/^[0-9]{2,12}-[A-Z0-9-]{1,30}-[0-9]{2}$/i.test(trimmed.replace(/\s+/g, ''))) {
+    const norm = trimmed.replace(/\s+/g, '').toUpperCase();
+    const lastDash = norm.lastIndexOf('-');
+    const base = norm.slice(0, lastDash).replace(/-/g, '');
+    const rem = mod97Alphanumeric(`${base}00`);
+    const expected = String(98 - rem).padStart(2, '0');
+    const valid = norm.slice(lastDash + 1) === expected;
+    return { valid, countryCode: 'DE', detectedKind: 'DE_LEITWEG_ID', normalizedId: norm, peppolEasScheme: '0204', peppolEndpointId: norm, ...mkXml('0204', norm) };
+  }
+  // CH CHE-xxx.xxx.xxx (0183)
+  if (/^CHE[0-9]{9}$/.test(compact)) {
+    const d = compact.slice(3);
+    const w = [5, 4, 3, 2, 7, 6, 5, 4];
+    let s = 0;
+    for (let i = 0; i < 8; i++) s += Number(d[i]) * w[i];
+    const exp = (11 - (s % 11)) % 11;
+    const valid = exp !== 10 && String(exp) === d[8];
+    return { valid, countryCode: 'CH', detectedKind: 'CH_UID_MWST', normalizedId: compact, peppolEasScheme: '0183', peppolEndpointId: compact, ...mkXml('0183', compact, compact) };
+  }
+  // AT ATU + 8 digits (9915)
+  if (/^ATU[0-9]{8}$/.test(compact)) {
+    const d = compact.slice(3);
+    let s = 0;
+    for (let i = 0; i < 7; i++) {
+      const n = Number(d[i]);
+      s += i % 2 === 1 ? Math.floor((n * 2) / 10) + ((n * 2) % 10) : n;
+    }
+    const exp = String((10 - ((s + 4) % 10)) % 10);
+    return { valid: exp === d[7], countryCode: 'AT', detectedKind: 'AT_UID', normalizedId: compact, peppolEasScheme: '9915', peppolEndpointId: compact, ...mkXml('9915', compact, compact) };
+  }
+  // DE USt-IdNr. (9930, ISO 7064 Mod 11,10)
+  if (/^DE[0-9]{9}$/.test(compact) || (countryHint === 'DE' && /^[0-9]{9}$/.test(compact))) {
+    const d = compact.startsWith('DE') ? compact.slice(2) : compact;
+    let p = 10;
+    for (let i = 0; i < 8; i++) {
+      let s = (Number(d[i]) + p) % 10;
+      if (s === 0) s = 10;
+      p = (2 * s) % 11;
+    }
+    const exp = String((11 - p) % 10);
+    const vat = `DE${d}`;
+    return { valid: !/^0+$/.test(d.slice(0, 8)) && exp === d[8], countryCode: 'DE', detectedKind: 'DE_UST_IDNR', normalizedId: vat, peppolEasScheme: '9930', peppolEndpointId: vat, ...mkXml('9930', vat, vat) };
+  }
+  // FR TVA (0225) & SIRET (0009)
+  if (/^FR[0-9A-HJ-NP-Z]{2}[0-9]{9}$/.test(compact)) {
+    const key = compact.slice(2, 4);
+    const siren = compact.slice(4);
+    const expKey = String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, '0');
+    const valid = luhnDigitsValid(siren) && (!/^[0-9]{2}$/.test(key) || key === expKey);
+    return { valid, countryCode: 'FR', detectedKind: 'FR_TVA', normalizedId: compact, peppolEasScheme: '0225', peppolEndpointId: siren, ...mkXml('0225', siren, compact) };
+  }
+  if (/^[0-9]{14}$/.test(compact)) {
+    const siren = compact.slice(0, 9);
+    const isLaPoste = siren === '356000000';
+    const dSum = compact.split('').reduce((a, c) => a + Number(c), 0);
+    const valid = isLaPoste ? dSum % 5 === 0 || luhnDigitsValid(compact) : luhnDigitsValid(siren) && luhnDigitsValid(compact);
+    const tva = `FR${String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, '0')}${siren}`;
+    return { valid, countryCode: 'FR', detectedKind: 'FR_SIRET', normalizedId: compact, peppolEasScheme: '0009', peppolEndpointId: compact, ...mkXml('0009', compact, valid ? tva : undefined) };
+  }
+  // BE KBO/BCE (0208 without BE prefix!)
+  if (/^BE[0-9]{9,10}$/.test(compact) || (countryHint === 'BE' && /^[01][0-9]{9}$/.test(compact)) || /^0[2-9][0-9]{8}$/.test(compact)) {
+    const raw = compact.startsWith('BE') ? compact.slice(2) : compact;
+    const d10 = raw.length === 9 ? `0${raw}` : raw;
+    const exp = String(97 - (Number(d10.slice(0, 8)) % 97)).padStart(2, '0');
+    const valid = (d10[0] === '0' || d10[0] === '1') && exp === d10.slice(8, 10);
+    return { valid, countryCode: 'BE', detectedKind: 'BE_KBO_BCE', normalizedId: d10, peppolEasScheme: '0208', peppolEndpointId: d10, ...mkXml('0208', d10, `BE${d10}`) };
+  }
+  // NL BTW (9944) & KvK (0106)
+  if (/^NL[0-9]{9}B[0-9]{2}$/.test(compact)) {
+    const d9 = compact.slice(2, 11);
+    const b2 = compact.slice(12, 14);
+    let s11 = 0;
+    for (let i = 0; i < 8; i++) s11 += Number(d9[i]) * (9 - i);
+    const pass11 = s11 % 11 !== 10 && s11 % 11 === Number(d9[8]);
+    const pass97 = BigInt(`2321${d9}11${b2}`) % 97n === 1n;
+    return { valid: pass11 || pass97, countryCode: 'NL', detectedKind: 'NL_BTW', normalizedId: compact, peppolEasScheme: '9944', peppolEndpointId: compact, ...mkXml('9944', compact, compact) };
+  }
+  if (countryHint === 'NL' && /^[0-9]{8}$/.test(compact)) {
+    return { valid: !/^0+$/.test(compact), countryCode: 'NL', detectedKind: 'NL_KVK', normalizedId: compact, peppolEasScheme: '0106', peppolEndpointId: compact, ...mkXml('0106', compact) };
+  }
+  // PL NIP (9945)
+  if (/^PL[0-9]{10}$/.test(compact) || /^[1-9][0-9]{9}$/.test(compact)) {
+    const d = compact.startsWith('PL') ? compact.slice(2) : compact;
+    const w = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+    let s = 0;
+    for (let i = 0; i < 9; i++) s += Number(d[i]) * w[i];
+    const rem = s % 11;
+    const vat = `PL${d}`;
+    return { valid: rem !== 10 && String(rem) === d[9], countryCode: 'PL', detectedKind: 'PL_NIP', normalizedId: d, peppolEasScheme: '9945', peppolEndpointId: vat, ...mkXml('9945', vat, vat) };
+  }
+  // IT Partita IVA (0211)
+  if (/^IT[0-9]{11}$/.test(compact) || /^[0-9]{11}$/.test(compact)) {
+    const d = compact.startsWith('IT') ? compact.slice(2) : compact;
+    const off = Number(d.slice(7, 10));
+    const offOk = (off >= 1 && off <= 100) || off === 120 || off === 121 || off === 888 || off === 999;
+    let s = 0;
+    for (let i = 0; i < 10; i++) {
+      const n = Number(d[i]);
+      s += i % 2 === 0 ? n : n * 2 > 9 ? n * 2 - 9 : n * 2;
+    }
+    const exp = String((10 - (s % 10)) % 10);
+    const vat = `IT${d}`;
+    return { valid: Number(d.slice(0, 7)) > 0 && offOk && exp === d[10], countryCode: 'IT', detectedKind: 'IT_PARTITA_IVA', normalizedId: d, peppolEasScheme: '0211', peppolEndpointId: vat, ...mkXml('0211', vat, vat) };
+  }
+  // ES NIF / NIE / CIF (9920)
+  const es = compact.startsWith('ES') ? compact.slice(2) : compact;
+  if (/^(?:[0-9]{8}|[XYZ][0-9]{7})[A-Z]$/.test(es)) {
+    const num = Number(es.slice(0, 8).replace(/^X/, '0').replace(/^Y/, '1').replace(/^Z/, '2'));
+    const exp = 'TRWAGMYFPDXBNJZSQVHLCKE'[num % 23];
+    const vat = `ES${es}`;
+    return { valid: exp === es[8], countryCode: 'ES', detectedKind: 'ES_NIF_CIF', normalizedId: es, peppolEasScheme: '9920', peppolEndpointId: vat, ...mkXml('9920', vat, vat) };
+  }
+  if (/^[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]$/.test(es)) {
+    let sE = 0;
+    let sO = 0;
+    for (let i = 0; i < 7; i++) {
+      const n = Number(es[1 + i]);
+      if (i % 2 === 1) sE += n;
+      else sO += Math.floor((n * 2) / 10) + ((n * 2) % 10);
+    }
+    const d = (10 - ((sE + sO) % 10)) % 10;
+    const letCtrl = 'JABCDEFGHI'[d];
+    const valid = 'ABEH'.includes(es[0]) ? es[8] === String(d) : 'KPQSNWR'.includes(es[0]) ? es[8] === letCtrl : es[8] === String(d) || es[8] === letCtrl;
+    const vat = `ES${es}`;
+    return { valid, countryCode: 'ES', detectedKind: 'ES_NIF_CIF', normalizedId: es, peppolEasScheme: '9920', peppolEndpointId: vat, ...mkXml('9920', vat, vat) };
+  }
+  if (/^[0-9]{9}$/.test(compact)) {
+    const valid = !/^0+$/.test(compact) && luhnDigitsValid(compact);
+    const tva = `FR${String((12 + 3 * (Number(compact) % 97)) % 97).padStart(2, '0')}${compact}`;
+    return { valid, countryCode: 'FR', detectedKind: 'FR_SIREN', normalizedId: compact, peppolEasScheme: '0225', peppolEndpointId: compact, ...mkXml('0225', compact, valid ? tva : undefined) };
+  }
+  return { valid: false, countryCode: 'EU', detectedKind: 'UNKNOWN', normalizedId: compact, peppolEasScheme: '—', peppolEndpointId: '—' };
 }
 
 const TOOLS = [
@@ -297,6 +458,36 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'verify_eu_vat_and_peppol_id',
+    description:
+      'Mathematically verify European VAT IDs and national enterprise numbers offline across 9 countries (French 14-digit SIRET & 9-digit SIREN Luhn + FR TVA Mod-97, Belgian 10-digit KBO/BCE Mod-97 & Peppol EAS 0208 without BE prefix, German USt-IdNr. ISO 7064 Mod 11,10 & B2G Leitweg-ID 0204, Polish NIP Mod-11, Italian Partita IVA Luhn, Spanish NIF/NIE/CIF, Dutch BTW/KvK, Austrian ATU, Swiss CHE MWST) and generate ready-to-paste Peppol UBL & Factur-X CII XML routing tags with zero network calls.',
+    annotations: {
+      title: 'Verify 9-Country EU VAT / SIRET / KBO / NIP Checksum & Peppol EAS Offline',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['identifier'],
+      properties: {
+        identifier: {
+          type: 'string',
+          description:
+            'EU VAT number or national enterprise ID (e.g. "BE0403170701", "73282932000074", "FR44732829320", "DE136695976", "PL5261040828", "IT00743110157", "ESB12345674", "CHE-116.281.710").',
+        },
+        countryHint: {
+          type: 'string',
+          enum: ['AUTO', 'DE', 'FR', 'BE', 'NL', 'PL', 'IT', 'ES', 'AT', 'CH'],
+          default: 'AUTO',
+          description: 'Optional ISO country hint (useful for bare 8-digit Dutch KvK numbers).',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -367,7 +558,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.3.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.4.0' },
       },
     };
   }
@@ -532,6 +723,17 @@ export async function handleMcpRequest(msg) {
           result: {
             isError: !epc.valid,
             content: [{ type: 'text', text: JSON.stringify(epc, null, 2) }],
+          },
+        };
+      }
+
+      if (toolName === 'verify_eu_vat_and_peppol_id') {
+        const check = verifyEuTaxAndPeppolIdLocal(args.identifier, args.countryHint || 'AUTO');
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [{ type: 'text', text: JSON.stringify(check, null, 2) }],
           },
         };
       }
