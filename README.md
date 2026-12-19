@@ -4,6 +4,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.3.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
 [![MCP Server CI](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml)
+[![GHCR Docker](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ghcr-docker.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/pkgs/container/levelpdf-mcp)
 [![2027 E-Invoice Ready](https://levelpdf.com/api/v1/badge/2027-ready.svg)](https://levelpdf.com)
 [![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -22,18 +23,19 @@ You can inspect `levelpdf-mcp` before installing it locally via its **[Glama MCP
 
 ---
 
-## Live Browser Studio (28 Free Zero-Upload Tools · 834 Localized Pages)
+## Live Browser Studio (29 Free Zero-Upload Tools · 911 Localized Pages)
 
 Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded and 0 third-party egress (100% local browser RAM)**?
-- **[LevelPDF.com Global Studio (28 Free Local Tools)](https://levelpdf.com)**
+- **[LevelPDF.com Global Studio (29 Free Local Tools)](https://levelpdf.com)**
 - **[Free Visual E-Invoice Generator (No Login · Local Seller Memory · Embedded SEPA QR)](https://levelpdf.com/en/free-e-invoice-generator)**
 - **[ZUGFeRD & Factur-X Hybrid PDF vs. XML Discrepancy & IBAN-Fraud Detector](https://levelpdf.com/en/hybrid-pdf-xml-discrepancy-iban-fraud-checker)**
+- **[Offline EU VAT ID, SIRET / KBO / NIP Checksum & Peppol Endpoint (EAS) Verifier](https://levelpdf.com/en/eu-vat-peppol-endpoint-checksum-verifier)**
 - **[Free SEPA EPC069-12 QR-Code (GiroCode) Generator & Local PDF Stamper](https://levelpdf.com/en/sepa-epc-qr-code-invoice-generator)**
 - **[E-Rechnung erstellen kostenlos ohne Anmeldung (Deutsch · Pflicht 01.01.2027)](https://levelpdf.com/de/e-rechnung-erstellen-kostenlos)**
 - **[Générateur Factur-X 1.07 PDF/A-3b Gratuit (Français)](https://levelpdf.com/fr/generateur-factur-x-gratuit)**
 - **[FatturaPA 1.2 (Italy SdI) → Peppol, XRechnung & Factur-X Converter](https://levelpdf.com/en/fatturapa-xml-to-peppol-xrechnung-facturx-converter)**
 - **[Facturae 3.2 (Spain FACe/VeriFactu) → Peppol & EN 16931 Converter](https://levelpdf.com/en/spanish-facturae-xml-to-peppol-en16931-pdf-converter)**
-- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 834 URLs)](https://levelpdf.com/llms.txt)**
+- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 911 URLs)](https://levelpdf.com/llms.txt)**
 
 ---
 
@@ -92,7 +94,20 @@ Run directly with `npx` (zero manual clone required — pure Node.js 18+ built-i
 }
 ```
 
-Or clone / run via Docker (`Dockerfile` included):
+Or run the official multi-arch (`linux/amd64`, `linux/arm64`) **GitHub Container Registry (`ghcr.io`) Docker image**:
+
+```json
+{
+  "mcpServers": {
+    "levelpdf": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/francis-lhj1994/levelpdf-mcp:latest"]
+    }
+  }
+}
+```
+
+Or clone & run directly with Node.js:
 
 ```bash
 git clone https://github.com/francis-lhj1994/levelpdf-mcp.git
