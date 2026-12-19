@@ -7,6 +7,8 @@
 [![2027 E-Invoice Ready](https://levelpdf.com/api/v1/badge/2027-ready.svg)](https://levelpdf.com)
 [![Zero Data Retention](https://img.shields.io/badge/GDPR-Zero_Data_Retention-059669)](https://levelpdf.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a)
+
 
 Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.3.0`) for **[LevelPDF.com](https://levelpdf.com)** — combining **3 pure-offline local European payment & routing engines** (`SEPA IBAN Mod-97 + ISO 11649 RF`, `EPC069-12 SEPA GiroCode QR`, and `German KoSIT Leitweg-ID Mod 97-10`) with **stateless `EN 16931` validation (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, `Facturae 3.2.2`) and Stripe-to-`ISO 19005-3 PDF/A-3b` conversion** for **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous billing agents**.
 
