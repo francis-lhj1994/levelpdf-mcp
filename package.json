@@ -1,8 +1,8 @@
 {
   "name": "levelpdf-mcp",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
-  "description": "Zero-dependency European EN 16931 E-Invoicing & SEPA Payment MCP Server (offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, plus stateless XRechnung 3.0, Factur-X PDF/A-3b, Peppol, KSeF, FatturaPA & Facturae validation).",
+  "description": "Zero-dependency European EN 16931 E-Invoicing, DATEV/FEC Accounting & SEPA Treasury MCP Server (9 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, DATEV EXTF / French FEC export, ISO 20022 SEPA pain.001 batch XML, camt.053 bank reconciliation & EN 16931 validation).",
   "type": "module",
   "main": "index.mjs",
   "bin": {
@@ -39,6 +39,9 @@
     "ksef",
     "pdfa3",
     "leitweg-id",
+    "datev",
+    "sepa-pain001",
+    "camt053",
     "stripe"
   ]
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.4.0 (JSON-RPC 2.0)
+ * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.5.0 (9 Tools, JSON-RPC 2.0)
  * Exposes 4 pure-offline local European tax/payment/routing engines (9-country EU VAT & Peppol EAS check-digit math,
  * KoSIT Leitweg-ID Mod 97-10, SEPA IBAN ISO 13616 + ISO 11649 RF, and EPC069-12 SEPA GiroCode QR payload builder)
  * alongside stateless EN 16931 XML validation (XRechnung, Factur-X, ZUGFeRD, Peppol, KSeF, FatturaPA, Facturae)
@@ -488,6 +488,123 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'export_einvoice_to_datev_fec',
+    description:
+      'Convert 1 to 50 European EN 16931, KSeF, FatturaPA, or Facturae e-invoice XML strings into an official German DATEV EXTF v700 Buchungsstapel CSV (SKR03/SKR04 with BU keys), balanced 18-column French DGFiP FEC (PCG), or Universal ERP Double-Entry Journal CSV.',
+    annotations: {
+      title: 'Export E-Invoices to DATEV EXTF v700, French FEC & ERP Accounting CSV',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['xmlList'],
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of 1 to 50 raw EN 16931 / KSeF / FatturaPA / Facturae XML strings.',
+        },
+        format: {
+          type: 'string',
+          enum: ['datev-extf', 'french-fec', 'erp-csv'],
+          default: 'datev-extf',
+          description: 'Target accounting ledger export format.',
+        },
+        chart: {
+          type: 'string',
+          enum: ['SKR03', 'SKR04'],
+          default: 'SKR03',
+          description: 'German standard chart of accounts (for DATEV EXTF).',
+        },
+        direction: {
+          type: 'string',
+          enum: ['AP_INBOUND', 'AR_OUTBOUND'],
+          default: 'AP_INBOUND',
+          description: 'Accounts Payable (inbound) or Accounts Receivable (outbound).',
+        },
+        consultantNumber: { type: 'string', description: 'Optional DATEV Beraternummer (4-7 digits).' },
+        clientNumber: { type: 'string', description: 'Optional DATEV Mandantennummer (1-5 digits).' },
+      },
+    },
+  },
+  {
+    name: 'generate_sepa_pain001_batch_xml',
+    description:
+      'Generate an ISO 20022 SEPA Credit Transfer bank batch payment XML (pain.001.001.09 EPC 2026 structured address or legacy pain.001.001.03) from 1 to 50 EUR e-invoice XML strings with automatic credit-note (381), non-EUR, and invalid-IBAN quarantine.',
+    annotations: {
+      title: 'Generate ISO 20022 SEPA pain.001.001.03/.09 Bank Batch Payment XML',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['xmlList', 'debtorName', 'debtorIban'],
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of 1 to 50 supplier e-invoice XML strings.',
+        },
+        debtorName: { type: 'string', description: 'Paying company legal name (up to 70 chars).' },
+        debtorIban: { type: 'string', description: 'Paying company SEPA IBAN (validated via Mod-97).' },
+        debtorBic: { type: 'string', description: 'Optional 8/11-char debtor bank BIC/SWIFT.' },
+        executionDate: { type: 'string', description: 'Requested execution date YYYY-MM-DD.' },
+        version: {
+          type: 'string',
+          enum: ['pain.001.001.09', 'pain.001.001.03'],
+          default: 'pain.001.001.09',
+          description: 'ISO 20022 SEPA Credit Transfer schema version.',
+        },
+        batchBooking: {
+          type: 'boolean',
+          default: true,
+          description: 'True for consolidated batch debit on bank statement (<BtchBookg>).',
+        },
+      },
+    },
+  },
+  {
+    name: 'reconcile_camt053_bank_statement',
+    description:
+      'Parse an ISO 20022 camt.053, camt.052, or camt.054 XML bank statement (SWIFT MT940 replacement) into structured JSON + Excel/DATEV CSV, and optionally auto-reconcile PAID, PARTIAL, and UNPAID status against 1 to 50 e-invoice XMLs.',
+    annotations: {
+      title: 'Parse ISO 20022 camt.053 Bank Statement XML & Auto-Reconcile E-Invoices',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['camtXml'],
+      properties: {
+        camtXml: {
+          type: 'string',
+          description: 'Raw ISO 20022 camt.053, camt.052, or camt.054 XML bank statement string.',
+        },
+        invoiceXmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional array of EN 16931 / KSeF / FatturaPA / Facturae XMLs to reconcile.',
+        },
+        csvFormat: {
+          type: 'string',
+          enum: ['excel-csv', 'datev-bank-csv'],
+          default: 'excel-csv',
+          description: 'CSV export format returned alongside JSON.',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -558,7 +675,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.4.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.5.0' },
       },
     };
   }
@@ -763,6 +880,48 @@ export async function handleMcpRequest(msg) {
             stripePayload: args.stripePayload,
             outputFormat: args.outputFormat || 'xrechnung-ubl',
           }),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'export_einvoice_to_datev_fec') {
+        const res = await fetch(`${API_BASE}/api/v1/export/accounting`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'generate_sepa_pain001_batch_xml') {
+        const res = await fetch(`${API_BASE}/api/v1/export/sepa-pain001`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'reconcile_camt053_bank_statement') {
+        const res = await fetch(`${API_BASE}/api/v1/reconcile/camt053`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
         });
         const data = await res.json();
         return {
