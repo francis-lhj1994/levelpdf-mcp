@@ -1,13 +1,19 @@
 {
   "name": "levelpdf-mcp",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
-  "description": "Zero-dependency European EN 16931 E-Invoicing, 381 Credit Note, EU VAT / GoBD Audit, 2011/7/EU Late-Payment Dunning, DATEV/FEC Accounting & SEPA Treasury MCP Server (13 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, 381 Credit Note generator, EU VAT Return UStVA/CA3/BTW/ZM & GoBD GDPdU SHA-256 manifest, EU 2011/7/EU statutory late-payment interest & 3-stage Dunning PDF, DATEV EXTF / French FEC export, ISO 20022 SEPA pain.001 & pain.008 Direct Debit batch XML, camt.053 bank reconciliation & EN 16931 validation).",
+  "description": "Zero-dependency European EN 16931 E-Invoicing, Peppol to PDF, PDF to UBL, 381 Credit Note, EU VAT / GoBD Audit, 2011/7/EU Late-Payment Dunning, DATEV/FEC Accounting & SEPA Treasury MCP Server (13 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID & BR-DE-18 #SKONTO#, 381 Credit Note, UStVA/CA3/BTW/ZM & GoBD SHA-256 manifest, DATEV EXTF / FEC, SEPA pain.001 & pain.008, camt.053 & dunning).",
   "type": "module",
   "main": "index.mjs",
   "bin": {
-    "levelpdf-mcp": "./index.mjs"
+    "levelpdf-mcp": "index.mjs"
   },
+  "files": [
+    "index.mjs",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "node --check index.mjs",
     "start": "node index.mjs",
@@ -19,7 +25,7 @@
   "homepage": "https://levelpdf.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/francis-lhj1994/levelpdf-mcp.git"
+    "url": "git+https://github.com/francis-lhj1994/levelpdf-mcp.git"
   },
   "bugs": {
     "url": "https://github.com/francis-lhj1994/levelpdf-mcp/issues"
@@ -31,18 +37,30 @@
     "model-context-protocol",
     "levelpdf",
     "einvoice",
+    "e-invoicing",
     "en16931",
     "xrechnung",
     "factur-x",
     "zugferd",
     "peppol",
+    "peppol-to-pdf",
+    "pdf-to-ubl",
+    "csv-to-zugferd",
+    "ubl",
+    "cii",
     "ksef",
+    "fatturapa",
+    "facturae",
+    "pdfa",
     "pdfa3",
     "leitweg-id",
     "datev",
+    "fec",
+    "gobd",
+    "sepa",
     "sepa-pain001",
     "sepa-pain008",
     "camt053",
-    "stripe"
+    "dunning"
   ]
 }
