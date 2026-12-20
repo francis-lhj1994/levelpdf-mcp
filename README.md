@@ -1,7 +1,7 @@
 # LevelPDF MCP Server (`levelpdf-mcp`)
 
 [![francis-lhj1994/levelpdf-mcp MCP server](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp/badges/score.svg)](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)
-[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.7.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.8.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
 [![MCP Server CI](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml)
 [![GHCR Docker](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ghcr-docker.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/pkgs/container/levelpdf-mcp)
@@ -11,7 +11,7 @@
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a)
 
 
-Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.7.0`, **`11` tools**) for **[LevelPDF.com](https://levelpdf.com)** — combining **4 pure-offline local European tax, payment & routing engines** (`9-Country EU VAT & Peppol EAS Checksum Verifier`, `SEPA IBAN Mod-97 + ISO 11649 RF`, `EPC069-12 SEPA GiroCode QR`, and `German KoSIT Leitweg-ID Mod 97-10`) with **stateless `EN 16931` validation (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, `Facturae 3.2.2`), `TypeCode 381` Credit Note (`Stornorechnung` / `Facture d’Avoir`) generation (`BT-25`/`BT-26`), statutory EU VAT Return (`ELSTER UStVA` / `CA3` / `BTW` / `ZM`) & `GoBD` `GDPdU index.xml` `SHA-256` manifest calculation, `DATEV EXTF v700` / French `FEC` accounting export, `ISO 20022 SEPA pain.001` bank batch generation, `camt.053` bank statement reconciliation, and Stripe-to-`ISO 19005-3 PDF/A-3b` conversion** for **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous accounting/ERP agents**.
+Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.8.0`, **`12` tools**) for **[LevelPDF.com](https://levelpdf.com)** — combining **4 pure-offline local European tax, payment & routing engines** (`9-Country EU VAT & Peppol EAS Checksum Verifier`, `SEPA IBAN Mod-97 + ISO 11649 RF`, `EPC069-12 SEPA GiroCode QR`, and `German KoSIT Leitweg-ID Mod 97-10`) with **stateless `EN 16931` validation (`XRechnung 3.0`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, `Facturae 3.2.2`), `TypeCode 381` Credit Note (`Stornorechnung` / `Facture d’Avoir`) generation (`BT-25`/`BT-26`), statutory EU VAT Return (`ELSTER UStVA` / `CA3` / `BTW` / `ZM`) & `GoBD` `GDPdU index.xml` `SHA-256` manifest calculation, `DATEV EXTF v700` / French `FEC` accounting export, `ISO 20022 SEPA pain.001` Credit Transfer & `pain.008` Direct Debit (`CORE`/`B2B`) batch XML + Mandate PDF generation, `camt.053` bank statement reconciliation, and Stripe-to-`ISO 19005-3 PDF/A-3b` conversion** for **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous accounting/ERP agents**.
 
 ---
 
@@ -23,10 +23,11 @@ You can inspect `levelpdf-mcp` before installing it locally via its **[Glama MCP
 
 ---
 
-## Live Browser Studio (35 Free Zero-Upload Tools · 1,310 Localized Pages)
+## Live Browser Studio (36 Free Zero-Upload Tools · 1,380 Localized Pages)
 
 Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded and 0 third-party egress (100% local browser RAM)**?
-- **[LevelPDF.com Global Studio (35 Free Local Tools)](https://levelpdf.com)**
+- **[LevelPDF.com Global Studio (36 Free Local Tools)](https://levelpdf.com)**
+- **[ISO 20022 SEPA Direct Debit pain.008 (CORE & B2B) Batch XML, Creditor ID Verifier & Mandate PDF](https://levelpdf.com/en/sepa-direct-debit-pain008-xml-mandate-generator)**
 - **[EU VAT Return (UStVA / CA3 / BTW / ZM) & GoBD GDPdU SHA-256 Audit ZIP Packager](https://levelpdf.com/en/eu-vat-return-ustva-ca3-gobd-audit-zip-archive)**
 - **[1-Click EN 16931 Credit Note (381) / Stornorechnung / Facture d’Avoir Generator](https://levelpdf.com/en/einvoice-credit-note-381-cancellation-generator)**
 - **[ISO 20022 camt.053 Bank Statement XML to Excel/DATEV CSV & E-Invoice Reconciler](https://levelpdf.com/en/camt053-bank-statement-xml-to-excel-csv-einvoice-reconciler)**
@@ -39,11 +40,11 @@ Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded and 0 th
 - **[Free SEPA EPC069-12 QR-Code (GiroCode) Generator & Local PDF Stamper](https://levelpdf.com/en/sepa-epc-qr-code-invoice-generator)**
 - **[E-Rechnung erstellen kostenlos ohne Anmeldung (Deutsch · Pflicht 01.01.2027)](https://levelpdf.com/de/e-rechnung-erstellen-kostenlos)**
 - **[Générateur Factur-X 1.07 PDF/A-3b Gratuit (Français)](https://levelpdf.com/fr/generateur-factur-x-gratuit)**
-- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 1,310 URLs)](https://levelpdf.com/llms.txt)**
+- **[OpenAPI 3.1 Spec](https://levelpdf.com/openapi.json)** · **[AI Discovery (`llms.txt` · 1,380 URLs)](https://levelpdf.com/llms.txt)**
 
 ---
 
-## Exposed MCP Capabilities (`11` Tools · `2` Prompts · `2` Resources)
+## Exposed MCP Capabilities (`12` Tools · `2` Prompts · `2` Resources)
 
 | Tool Name | Execution | Description |
 | :--- | :---: | :--- |
@@ -58,6 +59,7 @@ Need interactive visual PDF & E-Invoicing tools with **0 bytes uploaded and 0 th
 | `reconcile_camt053_bank_statement` | Stateless Edge | Parse ISO 20022 `camt.053` / `camt.052` bank statement XML into Excel/DATEV CSV and auto-reconcile `PAID`, `PARTIAL` & `UNPAID` e-invoices. |
 | `generate_einvoice_credit_note` | Stateless Edge | Generate a 100% Schematron-valid `EN 16931` `TypeCode 381` Credit Note (`UBL <CreditNote>`, `CII 381` & optional `PDF/A-3b`) from any source invoice XML with `BT-25` & `BT-26` linkage. |
 | `summarize_eu_vat_and_gobd_manifest` | Stateless Edge | Aggregate 1–100 e-invoices (netting `381` credit notes) into statutory EU VAT return boxes (`UStVA`, `CA3`, `BTW`, `Intervat`, `JPK_V7M`, `Modelo 303`, `LIPE`), `ZM`/`ICP` EC Sales Lists, `GoBD` `GDPdU index.xml`, and `SHA-256` hashes. |
+| `generate_sepa_pain008_direct_debit_xml` | Stateless Edge | Generate ISO 20022 SEPA Direct Debit `pain.008.001.08`/`.02` (`CORE` & `B2B`) batch XML from 1–100 AR e-invoices (`BG-19`) or CSV with `EPC058-16` Creditor ID (`BT-90`) Mod 97-10 verification & 7-language A4 Mandate PDF. |
 
 - **Prompts:** `audit-eu-einvoice`, `convert-stripe-to-xrechnung`
 - **Resources:** `einvoice://mandates/eu-2026-2027`, `einvoice://rules/en16931-core`

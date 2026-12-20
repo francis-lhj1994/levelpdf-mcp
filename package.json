@@ -1,8 +1,8 @@
 {
   "name": "levelpdf-mcp",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
-  "description": "Zero-dependency European EN 16931 E-Invoicing, 381 Credit Note, EU VAT / GoBD Audit, DATEV/FEC Accounting & SEPA Treasury MCP Server (11 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, 381 Credit Note / Storno generator, EU VAT Return UStVA/CA3/BTW/ZM & GoBD GDPdU SHA-256 manifest, DATEV EXTF / French FEC export, ISO 20022 SEPA pain.001 batch XML, camt.053 bank reconciliation & EN 16931 validation).",
+  "description": "Zero-dependency European EN 16931 E-Invoicing, 381 Credit Note, EU VAT / GoBD Audit, DATEV/FEC Accounting & SEPA Treasury MCP Server (12 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, 381 Credit Note / Storno generator, EU VAT Return UStVA/CA3/BTW/ZM & GoBD GDPdU SHA-256 manifest, DATEV EXTF / French FEC export, ISO 20022 SEPA pain.001 Credit Transfer & pain.008 Direct Debit CORE/B2B batch XML + Mandate PDF, camt.053 bank reconciliation & EN 16931 validation).",
   "type": "module",
   "main": "index.mjs",
   "bin": {
@@ -41,6 +41,7 @@
     "leitweg-id",
     "datev",
     "sepa-pain001",
+    "sepa-pain008",
     "camt053",
     "stripe"
   ]

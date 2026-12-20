@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.5.0 (9 Tools, JSON-RPC 2.0)
+ * LevelPDF.com — Official Model Context Protocol (MCP) Stdio Server v2.8.0 (12 Tools, JSON-RPC 2.0)
  * Exposes 4 pure-offline local European tax/payment/routing engines (9-country EU VAT & Peppol EAS check-digit math,
  * KoSIT Leitweg-ID Mod 97-10, SEPA IBAN ISO 13616 + ISO 11649 RF, and EPC069-12 SEPA GiroCode QR payload builder)
  * alongside stateless EN 16931 XML validation (XRechnung, Factur-X, ZUGFeRD, Peppol, KSeF, FatturaPA, Facturae)
@@ -710,6 +710,91 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'generate_sepa_pain008_direct_debit_xml',
+    description:
+      'Generate an ISO 20022 SEPA Direct Debit CustomerDirectDebitInitiation batch XML (pain.008.001.08 EPC current or legacy pain.008.001.02, SDD CORE or B2B) from 1 to 100 outbound AR EN 16931 e-invoice XML strings (BG-19: BT-89 Mandate ID, BT-90 Creditor ID, BT-91 Debtor IBAN) or a semicolon/comma Direct Debit CSV table—with EPC058-16 Creditor ID ISO 7064 Mod 97-10 checksum verification, SequenceType (FRST/RCUR/OOFF/FNAL) <PmtInf> grouping, and optional 7-language A4 SEPA Direct Debit Mandate PDF (base64).',
+    annotations: {
+      title: 'Generate ISO 20022 SEPA pain.008 Direct Debit XML (CORE/B2B) & Mandate PDF',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['creditorName', 'creditorIban', 'creditorIdentifier'],
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Optional array of 1 to 100 outbound AR EN 16931 e-invoice XML strings carrying BG-19 direct debit tags (BT-89, BT-91). Provide either xmlList or csvText.',
+        },
+        csvText: {
+          type: 'string',
+          description:
+            'Optional semicolon/comma CSV table with columns DebtorName;DebtorIBAN;MandateId;SignatureDate(YYYY-MM-DD);AmountEUR;Remittance;SequenceType(RCUR/FRST/OOFF/FNAL). Provide either xmlList or csvText.',
+        },
+        creditorName: {
+          type: 'string',
+          description: 'Creditor / payee legal name (up to 70 chars).',
+        },
+        creditorIban: {
+          type: 'string',
+          description: 'Creditor SEPA collection IBAN (validated via ISO 13616 Mod-97).',
+        },
+        creditorBic: {
+          type: 'string',
+          description: 'Optional 8/11-char Creditor bank BIC/SWIFT.',
+        },
+        creditorIdentifier: {
+          type: 'string',
+          description:
+            'SEPA Creditor Identifier / Gläubiger-ID / ICS (BT-90, e.g. "DE98ZZZ09999999999"), validated via EPC058-16 ISO 7064 Mod 97-10.',
+        },
+        collectionDate: {
+          type: 'string',
+          description: 'Requested collection date YYYY-MM-DD (<ReqdColltnDt>).',
+        },
+        localInstrument: {
+          type: 'string',
+          enum: ['CORE', 'B2B'],
+          default: 'CORE',
+          description: 'SEPA Direct Debit scheme: CORE (standard 8-week refund) or B2B (business-only final).',
+        },
+        defaultSequenceType: {
+          type: 'string',
+          enum: ['RCUR', 'FRST', 'OOFF', 'FNAL'],
+          default: 'RCUR',
+          description: 'Fallback sequence type when not specified per row.',
+        },
+        version: {
+          type: 'string',
+          enum: ['pain.008.001.08', 'pain.008.001.02'],
+          default: 'pain.008.001.08',
+          description: 'ISO 20022 SEPA Direct Debit XML schema version.',
+        },
+        batchBooking: {
+          type: 'boolean',
+          default: true,
+          description: 'True for consolidated batch credit on bank statement (<BtchBookg>).',
+        },
+        includeMandatePdfBase64: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to also generate a 1-page A4 statutory EPC SEPA Direct Debit Mandate PDF (base64).',
+        },
+        mandateLocale: {
+          type: 'string',
+          enum: ['en', 'de', 'fr', 'nl', 'pl', 'es', 'it'],
+          default: 'en',
+          description: 'Language for the optional A4 SEPA Direct Debit Mandate PDF.',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -780,7 +865,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.7.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.8.0' },
       },
     };
   }
@@ -1052,6 +1137,20 @@ export async function handleMcpRequest(msg) {
 
       if (toolName === 'summarize_eu_vat_and_gobd_manifest') {
         const res = await fetch(`${API_BASE}/api/v1/vat-gobd-summary`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'generate_sepa_pain008_direct_debit_xml') {
+        const res = await fetch(`${API_BASE}/api/v1/export/sepa-pain008`, {
           method: 'POST',
           headers,
           body: JSON.stringify(args),
