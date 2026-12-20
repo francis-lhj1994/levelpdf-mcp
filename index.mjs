@@ -795,6 +795,96 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'calculate_eu_late_payment_dunning',
+    description:
+      'Calculate statutory EU B2B commercial late-payment default interest (Directive 2011/7/EU ACT/365: DE § 288 BGB +9% + €40, FR Art. L441-10 +10% + €40, NL Art. 6:119a BW, BE Wet 02/08/2002, ES Ley 3/2004, IT D.Lgs. 231/2002, PL Ustawa + €40/170 PLN), overdue AR aging buckets, EPC069-12 SEPA GiroCode QR payloads, and optional 3-stage 7-language A4 Dunning Notice PDF (base64) from 1 to 100 overdue EN 16931 e-invoice XML strings or an overdue AR CSV table via LevelPDF stateless Edge API.',
+    annotations: {
+      title: 'Calculate EU 2011/7/EU B2B Late-Payment Interest & 3-Stage Dunning PDF + SEPA QR',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Optional array of 1 to 100 overdue EN 16931 / FatturaPA / Facturae / KSeF e-invoice XML strings. Provide either xmlList or csvText.',
+        },
+        csvText: {
+          type: 'string',
+          description:
+            'Optional semicolon/comma AR aging CSV with columns invoice_number;debtor_name;due_date;open_amount;paid_amount;currency;creditor_name;creditor_iban. Provide either xmlList or csvText.',
+        },
+        jurisdiction: {
+          type: 'string',
+          enum: ['DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'PL'],
+          default: 'DE',
+          description: 'EU national late-payment statutory regime (transposing Directive 2011/7/EU).',
+        },
+        stage: {
+          type: 'string',
+          enum: ['STAGE_1_REMINDER', 'STAGE_2_FORMAL', 'STAGE_3_FINAL'],
+          default: 'STAGE_2_FORMAL',
+          description:
+            'Escalation tier: STAGE_1_REMINDER (courtesy, 0€ fees by default), STAGE_2_FORMAL (statutory interest + €40 flat fee), or STAGE_3_FINAL (final pre-legal notice).',
+        },
+        calculationDate: {
+          type: 'string',
+          description: 'Interest accrual cutoff date YYYY-MM-DD (defaults to today).',
+        },
+        paymentDeadlineDays: {
+          type: 'number',
+          description: 'Days from calculationDate for the new binding payment deadline (default 7, or 5 on STAGE_3_FINAL).',
+        },
+        annualInterestRatePct: {
+          type: 'number',
+          description: 'Optional override for annual statutory default interest rate (% p.a.).',
+        },
+        applyInterest: {
+          type: 'boolean',
+          description: 'Optional override to charge or waive ACT/365 default interest.',
+        },
+        applyFlatFee: {
+          type: 'boolean',
+          description: 'Optional override to charge or waive the €40 (170 PLN) statutory recovery fee.',
+        },
+        creditorNameOverride: {
+          type: 'string',
+          description: 'Optional override for Creditor beneficiary name.',
+        },
+        creditorIbanOverride: {
+          type: 'string',
+          description: 'Optional override for Creditor SEPA IBAN (used in EPC069-12 GiroCode QR).',
+        },
+        creditorBicOverride: {
+          type: 'string',
+          description: 'Optional override for Creditor BIC/SWIFT.',
+        },
+        includeNotYetOverdue: {
+          type: 'boolean',
+          default: false,
+          description: 'Include invoices whose due date has not yet passed.',
+        },
+        includeFirstNoticePdfBase64: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to render a 1-page A4 Dunning Notice PDF with vector EPC069-12 SEPA GiroCode QR (base64) for the first ready overdue row.',
+        },
+        pdfLanguage: {
+          type: 'string',
+          enum: ['en', 'de', 'fr', 'nl', 'pl', 'es', 'it'],
+          default: 'en',
+          description: 'Language for the optional A4 Dunning Notice PDF.',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -865,7 +955,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.8.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.9.0' },
       },
     };
   }
@@ -1151,6 +1241,20 @@ export async function handleMcpRequest(msg) {
 
       if (toolName === 'generate_sepa_pain008_direct_debit_xml') {
         const res = await fetch(`${API_BASE}/api/v1/export/sepa-pain008`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'calculate_eu_late_payment_dunning') {
+        const res = await fetch(`${API_BASE}/api/v1/dunning/calculate`, {
           method: 'POST',
           headers,
           body: JSON.stringify(args),
