@@ -658,6 +658,58 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'summarize_eu_vat_and_gobd_manifest',
+    description:
+      'Aggregate 1 to 100 European EN 16931, KSeF, FatturaPA, or Facturae e-invoices (automatically netting TypeCode 381 credit notes) into statutory EU VAT return boxes (German ELSTER UStVA Kz 81/86/41/46/66/83, French TVA CA3, Dutch BTW 1a-5g, Belgian Intervat, Polish JPK_V7M, Spanish Modelo 303, Italian LIPE), intra-EU EC Sales Lists (ZM / ICP / Modelo 349), duplicate/compliance anomaly checks, German GoBD / GDPdU Z3 index.xml, and SHA-256 document integrity hashes.',
+    annotations: {
+      title: 'Calculate EU VAT Return Boxes (UStVA/CA3/BTW/ZM) & GoBD GDPdU SHA-256 Manifest',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['xmlList'],
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of 1 to 100 raw EN 16931 / KSeF / FatturaPA / Facturae XML strings (380 invoices & 381 credit notes).',
+        },
+        jurisdiction: {
+          type: 'string',
+          enum: [
+            'DE_USTVA',
+            'FR_CA3',
+            'NL_BTW',
+            'BE_INTERVAT',
+            'PL_JPK_V7M',
+            'ES_MODELO_303',
+            'IT_LIQUIDAZIONE_IVA',
+          ],
+          default: 'DE_USTVA',
+          description: 'Target statutory European VAT return jurisdiction.',
+        },
+        companyVatId: {
+          type: 'string',
+          description: 'Optional own company EU VAT ID (auto-splits Outbound AR sales vs Inbound AP purchases).',
+        },
+        defaultDirection: {
+          type: 'string',
+          enum: ['AR_OUTBOUND', 'AP_INBOUND'],
+          default: 'AR_OUTBOUND',
+          description: 'Fallback ledger direction when companyVatId is not provided.',
+        },
+        periodLabel: {
+          type: 'string',
+          description: 'Optional archive/tax period label (e.g. "2026-Q4" or "2026-12").',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -728,7 +780,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.6.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.7.0' },
       },
     };
   }
@@ -986,6 +1038,20 @@ export async function handleMcpRequest(msg) {
 
       if (toolName === 'generate_einvoice_credit_note') {
         const res = await fetch(`${API_BASE}/api/v1/credit-note`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'summarize_eu_vat_and_gobd_manifest') {
+        const res = await fetch(`${API_BASE}/api/v1/vat-gobd-summary`, {
           method: 'POST',
           headers,
           body: JSON.stringify(args),
