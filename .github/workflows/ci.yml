@@ -24,7 +24,7 @@ jobs:
               const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
               if (init.result.serverInfo.name !== "levelpdf-mcp") throw new Error("Bad serverInfo");
               const tools = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-              if (tools.result.tools.length !== 9) throw new Error("Expected 9 tools");
+              if (tools.result.tools.length !== 10) throw new Error("Expected 10 tools");
               const prompts = await handleMcpRequest({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
               if (prompts.result.prompts.length < 2) throw new Error("Expected prompts");
               const resources = await handleMcpRequest({ jsonrpc: "2.0", id: 4, method: "resources/list" });

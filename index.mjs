@@ -605,6 +605,59 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'generate_einvoice_credit_note',
+    description:
+      'Generate a 100% Schematron-valid European EN 16931 Credit Note / Stornorechnung / Facture d’Avoir (UNTDID 1001 TypeCode 381 / UBL <CreditNote> or CII 381, plus optional ISO 19005-3 PDF/A-3b base64) from any existing EN 16931, KSeF, FatturaPA, or Facturae XML invoice with automatic BT-25 (Preceding Invoice Reference) and BT-26 (Preceding Invoice Issue Date) linkage.',
+    annotations: {
+      title: 'Generate EN 16931 381 Credit Note / Stornorechnung / Facture d’Avoir from Invoice XML',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['xml'],
+      properties: {
+        xml: {
+          type: 'string',
+          description: 'Original source e-invoice XML string (UBL, CII, KSeF, FatturaPA, or Facturae).',
+        },
+        mode: {
+          type: 'string',
+          enum: ['FULL_CANCELLATION', 'PARTIAL_ADJUSTMENT'],
+          default: 'FULL_CANCELLATION',
+          description: '100% full cancellation (Storno) or partial line-level credit.',
+        },
+        creditNoteNumber: {
+          type: 'string',
+          description: 'Optional custom Credit Note number (BT-1, defaults to CN-<OriginalNumber>).',
+        },
+        issueDate: {
+          type: 'string',
+          description: 'Optional Credit Note issue date YYYY-MM-DD (BT-2).',
+        },
+        reasonCode: {
+          type: 'string',
+          enum: ['CANCELLATION', 'GOODS_RETURN', 'PRICE_ADJUSTMENT', 'VOLUME_REBATE', 'DUPLICATE_INVOICE'],
+          default: 'CANCELLATION',
+          description: 'Statutory credit reason recorded in BT-22.',
+        },
+        targetProfile: {
+          type: 'string',
+          enum: ['XRECHNUNG_3_0_UBL', 'PEPPOL_BIS_3_0', 'FACTURX_EN16931', 'ZUGFERD_EN16931', 'XRECHNUNG_3_0_CII'],
+          description: 'Optional target EN 16931 profile (defaults to matching source profile).',
+        },
+        includePdfA3b: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to also return an ISO 19005-3 Factur-X / ZUGFeRD PDF/A-3b base64 hybrid credit note.',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -675,7 +728,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.5.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '2.6.0' },
       },
     };
   }
@@ -919,6 +972,20 @@ export async function handleMcpRequest(msg) {
 
       if (toolName === 'reconcile_camt053_bank_statement') {
         const res = await fetch(`${API_BASE}/api/v1/reconcile/camt053`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'generate_einvoice_credit_note') {
+        const res = await fetch(`${API_BASE}/api/v1/credit-note`, {
           method: 'POST',
           headers,
           body: JSON.stringify(args),
