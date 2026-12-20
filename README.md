@@ -1,7 +1,8 @@
 # LevelPDF MCP Server (`levelpdf-mcp`)
 
+[![npm version](https://img.shields.io/npm/v/levelpdf-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/levelpdf-mcp)
 [![francis-lhj1994/levelpdf-mcp MCP server](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp/badges/score.svg)](https://glama.ai/mcp/servers/francis-lhj1994/levelpdf-mcp)
-[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.9.0-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.francis--lhj1994%2Flevelpdf--mcp_v2.9.1-111827)](https://registry.modelcontextprotocol.io/v0/servers?search=levelpdf)
 [![MCP Server CI](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/codeql.yml)
 [![GHCR Docker](https://github.com/francis-lhj1994/levelpdf-mcp/actions/workflows/ghcr-docker.yml/badge.svg)](https://github.com/francis-lhj1994/levelpdf-mcp/pkgs/container/levelpdf-mcp)
