@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LevelPDF MCP Server — 13-Tool European EN 16931 E-Invoicing, SEPA &amp; GoBD Docs</title>
+  <meta name="description" content="Official developer documentation for io.github.francis-lhj1994/levelpdf-mcp: 13 MCP tools for XRechnung 3.0, Factur-X PDF/A-3b, Peppol BIS 3.0, DATEV EXTF, French FEC, SEPA pain.001/pain.008, camt.053 reconciliation, and EU 2011/7/EU dunning." />
+  <link rel="canonical" href="https://francis-lhj1994.github.io/levelpdf-mcp/" />
+  <style>
+    :root { color-scheme: light; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff; --accent: #0f172a; --ok: #047857; --blue: #1d4ed8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+    header { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; margin-bottom: 24px; }
+    nav.langs { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; margin-bottom: 14px; }
+    nav.langs a { text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-weight: 600; background: var(--bg); }
+    nav.langs a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    h1 { font-size: 28px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.02em; }
+    h2 { font-size: 20px; margin: 28px 0 12px; letter-spacing: -0.01em; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 22px; }
+    pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 12px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .tool-link { display: block; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-decoration: none; color: var(--ink); transition: border-color 0.15s; }
+    .tool-link:hover { border-color: var(--ink); background: #fff; }
+    .tool-link strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--blue); }
+    .tool-link span { font-size: 12.5px; color: var(--muted); }
+    iframe { width: 100%; min-height: 410px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    footer { font-size: 13px; color: var(--muted); text-align: center; margin-top: 36px; }
+    footer a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "LevelPDF MCP Server — 13-Tool European EN 16931 E-Invoicing, SEPA & GoBD Reference",
+    "url": "https://francis-lhj1994.github.io/levelpdf-mcp/",
+    "author": { "@type": "Organization", "name": "LevelPDF.com", "url": "https://levelpdf.com" },
+    "about": ["EN 16931", "XRechnung 3.0", "Factur-X 1.07", "Peppol BIS 3.0", "ISO 19005-3 PDF/A-3b", "Model Context Protocol"]
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <nav class="langs" aria-label="Documentation Languages">
+        <a class="active" href="./">English Docs</a>
+        <a href="./de-2027-e-rechnungspflicht.html">Deutsch: E-Rechnungspflicht 01.01.2027</a>
+        <a href="./fr-factur-x-2026-2027.html">Français: Réforme Factur-X 2026/2027</a>
+        <a href="https://levelpdf.com">Open LevelPDF.com Studio →</a>
+      </nav>
+      <h1>LevelPDF MCP Server (<code>io.github.francis-lhj1994/levelpdf-mcp</code>)</h1>
+      <p>Zero-dependency Model Context Protocol (MCP) server exposing <strong>13 European EN 16931 e-invoicing, tax checksum, DATEV/FEC accounting, ISO 20022 SEPA treasury, and statutory dunning tools</strong> for Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous ERP agents—with zero database retention.</p>
+      <div class="badges">
+        <span class="pill">v2.9.0 · 13 MCP Tools</span>
+        <span class="pill">Streamable-HTTP: https://levelpdf.com/mcp</span>
+        <span class="pill">0 Bytes Stored · GDPR Safe</span>
+        <span class="pill">MIT Open Source</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Connect in 10 Seconds (Remote Streamable-HTTP or Local Stdio)</h2>
+      <p>Connect directly to the stateless Cloudflare Edge endpoint (zero local install) or run offline via <code>npx</code> / Docker:</p>
+<pre><code>{
+  "mcpServers": {
+    "levelpdf-remote": {
+      "url": "https://levelpdf.com/mcp"
+    },
+    "levelpdf-stdio": {
+      "command": "npx",
+      "args": ["-y", "github:francis-lhj1994/levelpdf-mcp"]
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Live Zero-Upload EN 16931 &amp; ISO 19005-3 PDF/A-3b Sandbox</h2>
+      <p>Test any XRechnung XML, Factur-X / ZUGFeRD PDF, Peppol BIS 3.0 UBL, KSeF FA(3), FatturaPA, or Facturae file 100% locally in your browser RAM:</p>
+      <iframe src="https://levelpdf.com/embed/validator?lang=en" title="LevelPDF Zero-Upload EN 16931 Validator Widget" loading="lazy"></iframe>
+    </section>
+
+    <section class="card">
+      <h2>3. Browser Workbench Suite (Zero-Upload European Finance &amp; Treasury Tools)</h2>
+      <p>Every capability in <code>levelpdf-mcp</code> is also available as a 100% free, no-login browser workbench processing confidential files exclusively in local device RAM:</p>
+      <div class="grid">
+        <a class="tool-link" href="https://levelpdf.com/en/free-e-invoice-generator">
+          <strong>Visual EN 16931 E-Invoice &amp; PDF/A-3b Generator</strong>
+          <span>Create XRechnung 3.0, ZUGFeRD 2.4 &amp; Factur-X 1.07 with KoSIT BR-DE-18 #SKONTO# &amp; SEPA GiroCode QR.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/hybrid-pdf-xml-discrepancy-iban-fraud-checker">
+          <strong>Hybrid PDF vs. XML IBAN-Spoofing Fraud Auditor</strong>
+          <span>Detect BEC payment-diversion mismatches between visible PDF text and hidden /AF XML streams.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/einvoice-xml-to-datev-extf-fec-accounting-csv">
+          <strong>DATEV EXTF v700 (SKR03/SKR04) &amp; French FEC Exporter</strong>
+          <span>Convert inbound/outbound e-invoices into balanced accounting posting batches.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/eu-vat-return-ustva-ca3-gobd-audit-zip-archive">
+          <strong>EU VAT Return (UStVA / CA3 / BTW) &amp; GoBD Audit .ZIP</strong>
+          <span>Compute statutory VAT boxes, EC Sales Lists (ZM), and SHA-256 GDPdU index.xml archives.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/einvoice-xml-to-sepa-pain001-bank-batch-xml">
+          <strong>Bulk E-Invoice to ISO 20022 SEPA pain.001 XML</strong>
+          <span>Generate pain.001.001.09/.03 credit transfer batches with automated credit-note &amp; fraud quarantine.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/sepa-direct-debit-pain008-xml-mandate-generator">
+          <strong>SEPA Direct Debit pain.008 (CORE &amp; B2B) + Mandate PDF</strong>
+          <span>Verify EPC058-16 Creditor IDs (BT-90) and build pain.008.001.08/.02 XML + A4 SEPA mandates.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/camt053-bank-statement-xml-to-excel-csv-einvoice-reconciler">
+          <strong>ISO 20022 camt.053 Bank Statement Reconciler</strong>
+          <span>Convert bank statements to Excel/DATEV CSV and auto-match PAID, PAID_SKONTO, PARTIAL &amp; UNPAID invoices.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/eu-late-payment-interest-dunning-notice-pdf-sepa-qr-generator">
+          <strong>EU 2011/7/EU Late-Payment Interest &amp; Dunning PDF</strong>
+          <span>Calculate § 288 BGB / Art. L441-10 daily statutory interest + €40 recovery fee &amp; 3-stage dunning PDFs.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/einvoice-credit-note-381-cancellation-generator">
+          <strong>1-Click EN 16931 Credit Note (TypeCode 381) Generator</strong>
+          <span>Create full or partial Stornorechnung / Facture d’Avoir linked via BT-25 &amp; BT-26.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/eu-vat-peppol-endpoint-checksum-verifier">
+          <strong>Offline 9-Country EU VAT &amp; Peppol EAS Checksum Verifier</strong>
+          <span>Verify SIRET/SIREN, KBO 0208, USt-IdNr., NIP, Partita IVA, NIF/CIF &amp; BTW check digits offline.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/convert-einvoice-xml-to-excel-csv-json">
+          <strong>Multi-Format E-Invoice XML/PDF to Excel CSV &amp; JSON</strong>
+          <span>Flatten XRechnung, Factur-X, Peppol, KSeF, FatturaPA &amp; Facturae batches into UTF-8 BOM spreadsheets.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/en/sepa-epc-qr-code-invoice-generator">
+          <strong>EPC069-12 SEPA GiroCode QR Generator &amp; PDF Stamper</strong>
+          <span>Stamp banking-grade vector SEPA payment QR codes onto existing A4 PDFs locally.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Complete 13-Tool MCP JSON-RPC Reference</h2>
+      <table>
+        <thead>
+          <tr><th>Tool Name</th><th>Mode</th><th>Standards Covered</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>verify_eu_vat_and_peppol_id</code></td><td>Offline Local</td><td>FR SIRET/TVA, BE KBO 0208, DE USt-IdNr., PL NIP, IT P.IVA, ES NIF, NL BTW, ATU, CHE</td></tr>
+          <tr><td><code>compute_german_leitweg_id</code></td><td>Offline Local</td><td>KoSIT Leitweg-ID (BT-10) ISO 7064 Mod 97-10</td></tr>
+          <tr><td><code>verify_sepa_iban_and_rf</code></td><td>Offline Local</td><td>34-country SEPA IBAN Mod-97 + ISO 11649 RF Creditor Reference</td></tr>
+          <tr><td><code>build_sepa_epc_qr_payload</code></td><td>Offline Local</td><td>EPC069-12 v002 UTF-8 SEPA Credit Transfer QR (GiroCode)</td></tr>
+          <tr><td><code>validate_einvoice_xml</code></td><td>Stateless Edge</td><td>EN 16931, KoSIT XRechnung 3.0 (incl. BR-DE-18), Factur-X 1.07, Peppol BIS 3.0, KSeF</td></tr>
+          <tr><td><code>bridge_stripe_to_einvoice</code></td><td>Stateless Edge</td><td>Stripe Invoice JSON → XRechnung UBL, Peppol UBL, Factur-X PDF/A-3b</td></tr>
+          <tr><td><code>export_einvoice_to_datev_fec</code></td><td>Stateless Edge</td><td>DATEV EXTF v700 (SKR03/SKR04), 18-col French DGFiP FEC, Double-Entry CSV</td></tr>
+          <tr><td><code>generate_sepa_pain001_batch_xml</code></td><td>Stateless Edge</td><td>ISO 20022 pain.001.001.09 &amp; .03 Credit Transfer + Anti-Fraud Quarantine</td></tr>
+          <tr><td><code>reconcile_camt053_bank_statement</code></td><td>Stateless Edge</td><td>ISO 20022 camt.053/052 → CSV + PAID / PAID_SKONTO / PARTIAL / UNPAID matching</td></tr>
+          <tr><td><code>generate_einvoice_credit_note</code></td><td>Stateless Edge</td><td>EN 16931 TypeCode 381 Credit Note (UBL &lt;CreditNote&gt; &amp; CII 381, BT-25/BT-26)</td></tr>
+          <tr><td><code>summarize_eu_vat_and_gobd_manifest</code></td><td>Stateless Edge</td><td>DE UStVA, FR CA3, NL/BE BTW, EC Sales List (ZM) &amp; GoBD GDPdU SHA-256 manifest</td></tr>
+          <tr><td><code>generate_sepa_pain008_direct_debit_xml</code></td><td>Stateless Edge</td><td>ISO 20022 pain.008.001.08/.02 (CORE &amp; B2B) + EPC058-16 BT-90 Creditor ID</td></tr>
+          <tr><td><code>calculate_eu_late_payment_dunning</code></td><td>Stateless Edge</td><td>Directive 2011/7/EU (§ 288 BGB, Art. L441-10) ACT/365 interest + €40 fee + Dunning PDF</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>Open-Source MIT · <a href="https://github.com/francis-lhj1994/levelpdf-mcp">GitHub Repository</a> · <a href="https://levelpdf.com">LevelPDF.com (37 Free Zero-Upload Tools)</a> · <a href="https://levelpdf.com/sitemap-index.xml">XML Sitemap Index</a></p>
+    </footer>
+  </div>
+</body>
+</html>

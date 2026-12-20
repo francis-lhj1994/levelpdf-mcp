@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E-Rechnungspflicht ab 01.01.2027 (§ 14 UStG &gt; 800.000 €) — Leitfaden, BR-DE-18 #SKONTO# &amp; Live-Prüfer</title>
+  <meta name="description" content="Technischer Leitfaden zur deutschen B2B E-Rechnungspflicht ab 1. Januar 2027 (§ 14 UStG): XRechnung 3.0, ZUGFeRD 2.4 PDF/A-3b, KoSIT BR-DE-18 #SKONTO#, DATEV EXTF v700 und GoBD-Archivierung ohne Cloud-Upload." />
+  <link rel="canonical" href="https://francis-lhj1994.github.io/levelpdf-mcp/de-2027-e-rechnungspflicht.html" />
+  <style>
+    :root { color-scheme: light; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff; --ok: #047857; --blue: #1d4ed8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+    header, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; margin-bottom: 22px; }
+    nav.langs { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; margin-bottom: 14px; }
+    nav.langs a { text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-weight: 600; background: var(--bg); }
+    nav.langs a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    h1 { font-size: 27px; line-height: 1.25; margin: 0 0 10px; }
+    h2 { font-size: 19px; margin: 0 0 12px; }
+    p, li { color: var(--muted); }
+    pre { background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 12px; overflow-x: auto; font-size: 13px; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tool-link { display: block; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-decoration: none; color: var(--ink); }
+    .tool-link:hover { border-color: var(--ink); background: #fff; }
+    .tool-link strong { display: block; font-size: 14px; color: var(--blue); margin-bottom: 4px; }
+    .tool-link span { font-size: 12.5px; color: var(--muted); }
+    iframe { width: 100%; min-height: 400px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <nav class="langs">
+        <a href="./">English Docs</a>
+        <a class="active" href="./de-2027-e-rechnungspflicht.html">Deutsch: E-Rechnungspflicht 01.01.2027</a>
+        <a href="./fr-factur-x-2026-2027.html">Français: Réforme Factur-X 2026/2027</a>
+        <a href="https://levelpdf.com/de">LevelPDF.com/DE öffnen →</a>
+      </nav>
+      <h1>E-Rechnungspflicht ab 01.01.2027 (§ 14 UStG) — Technischer Leitfaden &amp; KoSIT BR-DE-18</h1>
+      <p>Am <strong>31. Dezember 2026</strong> endet die Übergangsfrist nach § 27 Abs. 38 Nr. 1 UStG für alle inländischen B2B-Rechnungssteller mit einem Vorjahresumsatz von <strong>über 800.000 €</strong>. Ab dem <strong>1. Januar 2027</strong> müssen Ausgangsrechnungen zwingend als strukturierte <strong>EN 16931 E-Rechnung</strong> (z. B. <code>XRechnung 3.0</code> oder hybrides <code>ZUGFeRD 2.4 ISO 19005-3 PDF/A-3b</code>) ausgestellt werden.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Interaktiver Pflicht-Check zum 01.01.2027 (0 Bytes Upload)</h2>
+      <iframe src="https://levelpdf.com/embed/2027-check?lang=de" title="E-Rechnungspflicht-Check zum 01.01.2027" loading="lazy"></iframe>
+    </section>
+
+    <section class="card">
+      <h2>2. KoSIT-Prüfregel BR-DE-18: Strukturierte #SKONTO#-Syntax in BT-20</h2>
+      <p>Deutsche Eingangsportale (ZRE, OZG-RE, Peppol-Gateways und DATEV-Vorprüfungen) weisen XRechnungen mit unformatiertem Skonto-Freitext nach <strong>KoSIT-Regel BR-DE-18</strong> zurück. Jede Skontozeile in <code>BT-20</code> muss exakt dem Muster entsprechen und zwingend mit einem Zeilenumbruch (<code>\n</code>) enden:</p>
+<pre><code>#SKONTO#TAGE=14#PROZENT=2.00#
+#SKONTO#TAGE=14#PROZENT=2.00#BASISBETRAG=1000.00#
+</code></pre>
+      <p>Direkt prüfen &amp; automatisch reparieren: <a href="https://levelpdf.com/de/fehler/br-de-18"><strong>BR-DE-18 (#SKONTO#) Fehler-Leitfaden &amp; Lokaler Auto-Fix →</strong></a></p>
+    </section>
+
+    <section class="card">
+      <h2>3. Kostenlose DSGVO-Lokale Werkzeuge für Kanzleien &amp; Buchhaltung (0 Bytes Upload)</h2>
+      <div class="grid">
+        <a class="tool-link" href="https://levelpdf.com/de/e-rechnung-erstellen-kostenlos">
+          <strong>E-Rechnung erstellen (XRechnung 3.0 &amp; ZUGFeRD 2.4 PDF/A-3b)</strong>
+          <span>Mit 1-Klick BR-DE-18 #SKONTO# und eingebettetem EPC069-12 GiroCode QR.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/xrechnung-zugferd-pruefen">
+          <strong>XRechnung &amp; ZUGFeRD Validator + Prüfzertifikat (.PDF)</strong>
+          <span>EN 16931 / KoSIT Schematron-Prüfung lokal im Browser-RAM ohne Server-Upload.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/xrechnung-zugferd-in-datev-buchungsstapel-extf-csv">
+          <strong>XRechnung &amp; ZUGFeRD in DATEV Buchungsstapel (EXTF v700)</strong>
+          <span>SKR03 / SKR04 Kontierung inkl. Automatikschlüssel und Stornorechnungen (381).</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/e-rechnung-ustva-zm-rechner-gobd-gdpdu-archiv-zip">
+          <strong>ELSTER UStVA-Kennzahlen &amp; GoBD / GDPdU Prüfarchiv (.ZIP)</strong>
+          <span>Berechnet Kennzahlen 81/86/41/46/66/83 inkl. SHA-256 index.xml Manifest.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/xrechnung-zugferd-in-sepa-sammelueberweisung-pain001-xml">
+          <strong>E-Rechnung in SEPA-Sammelüberweisung (pain.001 XML)</strong>
+          <span>Mit automatischer IBAN-Spoofing- und Gutschriften-Quarantäne.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/camt053-kontoauszug-xml-in-excel-datev-csv-rechnungsabgleich">
+          <strong>ISO 20022 camt.053 Kontoauszug &amp; Skonto-Rechnungsabgleich</strong>
+          <span>Erkennt PAID, PAID_SKONTO (BR-DE-18), PARTIAL und offene Posten lokal.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/sepa-lastschrift-pain008-xml-mandat-generator">
+          <strong>SEPA-Lastschrift pain.008 (CORE &amp; B2B) + Mandat-PDF</strong>
+          <span>Inkl. Bundesbank Gläubiger-ID (BT-90 Mod 97-10) Prüfziffern-Kontrolle.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/verzugszinsenrechner-b2b-mahnung-pdf-girocode-generator">
+          <strong>§ 288 BGB Verzugszinsenrechner &amp; 3-Stufen-Mahnung PDF</strong>
+          <span>Taggenaue Verzugszinsen + 40 € Verzugspauschale + GiroCode QR-Mahnschreiben.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/e-rechnung-stornorechnung-gutschrift-381-erstellen">
+          <strong>1-Klick E-Rechnung Stornorechnung / Korrektur (Typ 381)</strong>
+          <span>Verknüpft Ursprungsrechnung über BT-25 &amp; BT-26 normkonform.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/de/zugferd-pdf-xml-abgleich-iban-betrug-pruefen">
+          <strong>ZUGFeRD PDF-vs.-XML IBAN-Manipulationsprüfer</strong>
+          <span>Deckt abweichende Bankverbindungen zwischen Sicht-PDF und eingebettetem XML auf.</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

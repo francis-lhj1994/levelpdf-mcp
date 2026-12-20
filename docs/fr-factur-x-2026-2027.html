@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Réforme Facturation Électronique 2026/2027 — Guide Technique Factur-X 1.07, FEC DGFiP &amp; Validation Locale</title>
+  <meta name="description" content="Guide technique Factur-X 1.07 (ISO 19005-3 PDF/A-3b), validation Schematron EN 16931 / Chorus Pro / PDP, export comptable FEC 18 colonnes et relances Art. L441-10 100 % local en navigateur (RGPD)." />
+  <link rel="canonical" href="https://francis-lhj1994.github.io/levelpdf-mcp/fr-factur-x-2026-2027.html" />
+  <style>
+    :root { color-scheme: light; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff; --blue: #1d4ed8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+    header, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; margin-bottom: 22px; }
+    nav.langs { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; margin-bottom: 14px; }
+    nav.langs a { text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-weight: 600; background: var(--bg); }
+    nav.langs a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    h1 { font-size: 27px; line-height: 1.25; margin: 0 0 10px; }
+    h2 { font-size: 19px; margin: 0 0 12px; }
+    p { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tool-link { display: block; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-decoration: none; color: var(--ink); }
+    .tool-link:hover { border-color: var(--ink); background: #fff; }
+    .tool-link strong { display: block; font-size: 14px; color: var(--blue); margin-bottom: 4px; }
+    .tool-link span { font-size: 12.5px; color: var(--muted); }
+    iframe { width: 100%; min-height: 400px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <nav class="langs">
+        <a href="./">English Docs</a>
+        <a href="./de-2027-e-rechnungspflicht.html">Deutsch: E-Rechnungspflicht 01.01.2027</a>
+        <a class="active" href="./fr-factur-x-2026-2027.html">Français: Réforme Factur-X 2026/2027</a>
+        <a href="https://levelpdf.com/fr">Ouvrir LevelPDF.com/FR →</a>
+      </nav>
+      <h1>Réforme Facturation Électronique 2026/2027 — Factur-X 1.07 (PDF/A-3b), FEC &amp; Trésorerie SEPA</h1>
+      <p>Guide technique open-source pour la conformité <strong>Factur-X 1.07 / EN 16931</strong> (réception universelle et émission Grandes Entreprises/ETI dès 2026, PME/TPE/Micro-entreprises en septembre 2027), l’archivage <strong>ISO 19005-3 PDF/A-3b</strong> (<code>/AFRelationship /Alternative</code> + profil ICC sRGB + XMP RDF) et l’intégration comptable sans transfert cloud (RGPD).</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Validateur Factur-X &amp; EN 16931 en Direct (100 % Mémoire Locale · 0 Octet Envoyé)</h2>
+      <iframe src="https://levelpdf.com/embed/validator?lang=fr" title="Validateur Factur-X EN 16931 Local" loading="lazy"></iframe>
+    </section>
+
+    <section class="card">
+      <h2>2. Suite Gratuite Factur-X, Comptabilité FEC &amp; Trésorerie SEPA (0 Inscription)</h2>
+      <div class="grid">
+        <a class="tool-link" href="https://levelpdf.com/fr/generateur-factur-x-gratuit">
+          <strong>Générateur Factur-X 1.07 PDF/A-3b &amp; UBL Gratuit</strong>
+          <span>Créez vos factures conformes PDP / Chorus Pro avec QR de virement SEPA intégré.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/validateur-factur-x-chorus-pro">
+          <strong>Validateur Factur-X &amp; Certificat d’Audit PDF</strong>
+          <span>Contrôle Schematron EN 16931 et réparation automatique 100 % hors serveur.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/convertir-factur-x-xml-en-fec-comptable-csv">
+          <strong>Export Factur-X vers FEC Comptable DGFiP (18 Colonnes)</strong>
+          <span>Écritures équilibrées au centime sur Plan Comptable Général (PCG).</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/declaration-tva-ca3-archive-probante-factur-x-zip">
+          <strong>Préparation TVA CA3 &amp; Archive Probante SHA-256 (.ZIP)</strong>
+          <span>Ventilation TVA déductible/collectée et scellement cryptographique local.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/generateur-facture-avoir-381-factur-x-annulation">
+          <strong>Générateur de Facture d’Avoir (Code 381 · BT-25/BT-26)</strong>
+          <span>Avoir total ou partiel conforme EN 16931 en 1 clic à partir de la facture initiale.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/convertir-factur-x-xml-en-virement-sepa-pain001-xml">
+          <strong>Lot de Virement SEPA Groupé ISO 20022 pain.001 XML</strong>
+          <span>Génération bancaire avec quarantaine anti-fraude IBAN et avoirs.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/prelevement-sepa-pain008-xml-mandat-ics-generateur">
+          <strong>Prélèvement SEPA pain.008 (CORE &amp; B2B) + Mandat PDF</strong>
+          <span>Vérification ICS (BT-90 Mod 97-10) et fichier bancaire ISO 20022.</span>
+        </a>
+        <a class="tool-link" href="https://levelpdf.com/fr/calculateur-penalites-retard-l441-10-lettre-relance-pdf-sepa">
+          <strong>Pénalités de Retard Art. L441-10 + Indemnité 40 € &amp; Relance PDF</strong>
+          <span>Calcul journalier BCE + 10 pts et courrier de mise en demeure avec QR SEPA.</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
