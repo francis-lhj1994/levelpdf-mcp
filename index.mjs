@@ -885,6 +885,46 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'batch_validate_and_render_einvoices',
+    description:
+      'Batch-validate, auto-repair (EN 16931 BR-CO-10..16 cent rounding, currency attributes, and German KoSIT BR-DE-18 #SKONTO# trailing newline syntax), and optionally render 1 to 100 European e-invoices (Peppol BIS 3.0 UBL, XRechnung 3.0.2, Factur-X 1.07 / ZUGFeRD 2.4, KSeF FA(3), FatturaPA, Facturae) into readable A4 PDFs (with SEPA GiroCode QR) or archival ISO 19005-3 PDF/A-3b hybrids packaged in a single .ZIP with a signed Vector-QR Batch Compliance Certificate.',
+    annotations: {
+      title: 'Batch-Validate, Auto-Fix & Render 1–100 EU E-Invoice XMLs to A4 PDF (.ZIP)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['xmlList'],
+      properties: {
+        xmlList: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of 1 to 100 raw UBL 2.1, UN/CEFACT CII, KSeF FA(3), FatturaPA, or Facturae XML strings.',
+        },
+        autoFix: {
+          type: 'boolean',
+          default: true,
+          description: 'Automatically repair deterministic cent-rounding drift and KoSIT BR-DE-18 #SKONTO# formatting.',
+        },
+        mode: {
+          type: 'string',
+          enum: ['readable-a4-pdf', 'facturx-pdfa3b-hybrid', 'repaired-xml-only'],
+          default: 'readable-a4-pdf',
+          description: 'Output packaging mode when includeZipBase64 is true.',
+        },
+        includeZipBase64: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to return a base64-encoded .ZIP archive containing rendered PDFs, repaired XMLs, CSV summary, and Batch Compliance Certificate PDF.',
+        },
+      },
+    },
+  },
 ];
 
 const RESOURCES = [
@@ -955,7 +995,7 @@ export async function handleMcpRequest(msg) {
       result: {
         protocolVersion,
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'levelpdf-mcp', version: '2.9.0' },
+        serverInfo: { name: 'levelpdf-mcp', version: '3.0.0' },
       },
     };
   }
@@ -1255,6 +1295,20 @@ export async function handleMcpRequest(msg) {
 
       if (toolName === 'calculate_eu_late_payment_dunning') {
         const res = await fetch(`${API_BASE}/api/v1/dunning/calculate`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(args),
+        });
+        const data = await res.json();
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] },
+        };
+      }
+
+      if (toolName === 'batch_validate_and_render_einvoices') {
+        const res = await fetch(`${API_BASE}/api/v1/batch/xml-to-pdf`, {
           method: 'POST',
           headers,
           body: JSON.stringify(args),
