@@ -11,6 +11,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-francis-lhj1994-levelpdf-mcp-68b70f2a)
 
+> [!TIP]
+> **Prefer a Zero-Install Visual Browser UI (0 Bytes Uploaded · 100% Local Browser RAM · No Login)?**
+> - **[Open All 39 Free Browser PDF & EU E-Invoicing Tools →](https://levelpdf.com)** ([DE `01.01.2027`](https://levelpdf.com/de) · [NL/BE Peppol](https://levelpdf.com/nl) · [FR Factur-X](https://levelpdf.com/fr))
+> - **[Bulk 1–500 Peppol & XRechnung XML to Printable A4 PDF (.ZIP) →](https://levelpdf.com/en/bulk-peppol-xrechnung-xml-to-pdf-batch-validator)** · **[Single XML → PDF →](https://levelpdf.com/en/xrechnung-peppol-to-pdf)**
+> - **[Download 18 Free XRechnung, ZUGFeRD PDF/A-3b, Peppol 0208 & SEPA Sample Test Files (.ZIP) →](https://levelpdf.com/en/xrechnung-zugferd-peppol-sample-xml-pdf-download)**
+> - **1-Click Live Demos:** [🇩🇪 XRechnung + `#SKONTO#`](https://levelpdf.com/de/xrechnung-zugferd-anzeigen?sample=xrechnung-3-skonto-ubl) · [🇧🇪 Peppol `0208` → PDF](https://levelpdf.com/nl/peppol-ubl-naar-pdf?sample=peppol-be-0208-ubl) · [🚨 IBAN-Fraud Check](https://levelpdf.com/de/zugferd-pdf-xml-abgleich-iban-betrug-pruefen?sample=negative-tampered-iban-pdfa3b)
+
 
 Official zero-dependency **Model Context Protocol (MCP)** stdio & Docker server (`io.github.francis-lhj1994/levelpdf-mcp` `v2.9.0`, **`13` tools**) for **[LevelPDF.com](https://levelpdf.com)** — combining **4 pure-offline local European tax, payment & routing engines** (`9-Country EU VAT & Peppol EAS Checksum Verifier`, `SEPA IBAN Mod-97 + ISO 11649 RF`, `EPC069-12 SEPA GiroCode QR`, and `German KoSIT Leitweg-ID Mod 97-10`) with **stateless `EN 16931` validation (`XRechnung 3.0` incl. `KoSIT BR-DE-18 #SKONTO#`, `Factur-X 1.07`, `ZUGFeRD 2.4`, `Peppol BIS 3.0`, `KSeF FA(3)`, `FatturaPA 1.2.2`, `Facturae 3.2.2`), `TypeCode 381` Credit Note (`Stornorechnung` / `Facture d’Avoir`) generation (`BT-25`/`BT-26`), statutory EU VAT Return (`ELSTER UStVA` / `CA3` / `BTW` / `ZM`) & `GoBD` `GDPdU index.xml` `SHA-256` manifest calculation, EU `Directive 2011/7/EU` statutory B2B late-payment interest (`§ 288 BGB`, `Art. L441-10` + `€40` flat fee) & 3-stage Dunning PDFs, `DATEV EXTF v700` / French `FEC` accounting export, `ISO 20022 SEPA pain.001` Credit Transfer & `pain.008` Direct Debit (`CORE`/`B2B`) batch XML + Mandate PDF generation, `camt.053` bank statement reconciliation (with Skonto tolerance), and Stripe-to-`ISO 19005-3 PDF/A-3b` conversion** for **Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous accounting/ERP agents**.
 
