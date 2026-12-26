@@ -15,7 +15,7 @@
 > **Prefer a Zero-Install Visual Browser UI (0 Bytes Uploaded · 100% Local Browser RAM · No Login)?**
 > - **[Open All 39 Free Browser PDF & EU E-Invoicing Tools →](https://levelpdf.com)** ([DE `01.01.2027`](https://levelpdf.com/de) · [NL/BE Peppol](https://levelpdf.com/nl) · [FR Factur-X](https://levelpdf.com/fr))
 > - **[Bulk 1–500 Peppol & XRechnung XML to Printable A4 PDF (.ZIP) →](https://levelpdf.com/en/bulk-peppol-xrechnung-xml-to-pdf-batch-validator)** · **[Single XML → PDF →](https://levelpdf.com/en/xrechnung-peppol-to-pdf)**
-> - **[Download 18 Free XRechnung, ZUGFeRD PDF/A-3b, Peppol 0208 & SEPA Sample Test Files (.ZIP) →](https://levelpdf.com/en/xrechnung-zugferd-peppol-sample-xml-pdf-download)**
+> - **[Download 21 XRechnung, ZUGFeRD PDF/A-3b, Peppol 0208 & SEPA Sample Test Files (.ZIP) →](https://levelpdf.com/en/xrechnung-zugferd-peppol-sample-xml-pdf-download)**
 > - **1-Click Live Demos:** [🇩🇪 XRechnung + `#SKONTO#`](https://levelpdf.com/de/xrechnung-zugferd-anzeigen?sample=xrechnung-3-skonto-ubl) · [🇧🇪 Peppol `0208` → PDF](https://levelpdf.com/nl/peppol-ubl-naar-pdf?sample=peppol-be-0208-ubl) · [🚨 IBAN-Fraud Check](https://levelpdf.com/de/zugferd-pdf-xml-abgleich-iban-betrug-pruefen?sample=negative-tampered-iban-pdfa3b)
 
 
