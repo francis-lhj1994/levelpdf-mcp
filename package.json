@@ -1,8 +1,8 @@
 {
   "name": "levelpdf-mcp",
-  "version": "2.9.1",
+  "version": "3.0.0",
   "mcpName": "io.github.francis-lhj1994/levelpdf-mcp",
-  "description": "Zero-dependency European EN 16931 E-Invoicing, Peppol to PDF, PDF to UBL, 381 Credit Note, EU VAT / GoBD Audit, 2011/7/EU Late-Payment Dunning, DATEV/FEC Accounting & SEPA Treasury MCP Server (13 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID & BR-DE-18 #SKONTO#, 381 Credit Note, UStVA/CA3/BTW/ZM & GoBD SHA-256 manifest, DATEV EXTF / FEC, SEPA pain.001 & pain.008, camt.053 & dunning).",
+  "description": "Zero-dependency European EN 16931 E-Invoicing, Peppol to PDF, Bulk XML-to-PDF .ZIP, GoBD Strict Mode & Recorded Repair Diffs, 381 Credit Note, EU VAT / GoBD Audit, 2011/7/EU Late-Payment Dunning, DATEV/FEC Accounting & SEPA Treasury MCP Server (14 tools: offline 9-country EU VAT & Peppol EAS checksums, SEPA IBAN Mod-97, ISO 11649 RF, EPC069-12 GiroCode QR, KoSIT Leitweg-ID, BR-DE-18 #SKONTO# & BT-149 BaseQuantity, 381 Credit Note, UStVA/CA3/BTW/ZM & GoBD SHA-256 manifest, DATEV EXTF / FEC, SEPA pain.001 & pain.008, camt.053, dunning & batch XML-to-PDF).",
   "type": "module",
   "main": "index.mjs",
   "bin": {
